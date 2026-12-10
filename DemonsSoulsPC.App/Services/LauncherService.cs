@@ -305,7 +305,13 @@ namespace DemonsSoulsPC.App.Services
             if (settings.LowLatency) args.Add("-LowLatency");
 
             // Keyboard and mouse (the Controller page): the engine's layout, added to its bindings for this launch only.
-            if (settings.KeyboardMouse) args.Add("-KeyboardMouseControls");
+            // On a keyboard not laid out as QWERTY (AZERTY...), its letters by their place (ZQSD), not by their name.
+            if (settings.KeyboardMouse)
+            {
+                args.Add("-KeyboardMouseControls");
+                var bindings = KeyboardPositions.BindingsForThisKeyboard();
+                if (bindings != null) args.AddRange(new[] { "-KeyboardMouseBindings", bindings });
+            }
 
             // Graphics: 0 standard (as on the PS5), 1 low, 2 lowest (shorter shadows and distant detail, smaller
             // textures): faster where the processor or the video memory limits.
