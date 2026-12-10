@@ -119,6 +119,7 @@ turning on DLSS/FSR gives few extra FPS. The real gain is frame generation.
 | Full screen, VSync, FPS counter (F8 in game) | as usual; the counter counts generated frames |
 
 A controller is recommended (supported by the engine); on the keyboard, J/L/K/I = ×/○/□/△.
+"Keyboard and mouse" option: W A S D to move (Z Q S D on an AZERTY keyboard), **F7 to turn the camera with the mouse** (F7 again to release it), left / right click = attack / strong attack, E = interact, Space = dodge, Left Shift = guard, Escape = menu.
 Saves: `Build\Engine\_SaveData`. Settings: `Build\dspc-settings.json`.
 
 ## Command lines

@@ -120,6 +120,7 @@ activer DLSS/FSR donne peu de FPS en plus. Le vrai gain, c'est la génération d
 | Plein écran, VSync, compteur de FPS (F8 en jeu) | comme d'habitude ; le compteur compte les images générées |
 
 Manette conseillée (prise en charge par le moteur) ; au clavier, J/L/K/I = ×/○/□/△.
+Option « Clavier et souris » : Z Q S D pour se déplacer (W A S D sur un clavier QWERTY), **F7 pour que la souris tourne la caméra** (F7 de nouveau pour la relâcher), clic gauche / droit = attaque / attaque forte, E = action, Espace = roulade, Maj gauche = garde, Échap = menu.
 Sauvegardes : `Build\Engine\_SaveData`. Réglages : `Build\dspc-settings.json`.
 
 ## Lignes de commande
