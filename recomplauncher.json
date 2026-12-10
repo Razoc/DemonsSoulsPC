@@ -107,6 +107,15 @@
       "defaults": { "size": "2" }
     },
     {
+      "id": "keyboard", "label": "Keyboard and mouse", "group": "Controls",
+      "help": "Play with keyboard and mouse (a controller still works): W A S D to move, mouse for the camera, left / right click to attack, E to interact, Space to dodge, Escape for the menu.",
+      "choices": [
+        { "label": "Off", "set": { "keyboardmouse": "false" } },
+        { "label": "On", "set": { "keyboardmouse": "true" } }
+      ],
+      "defaults": { "keyboardmouse": "false" }
+    },
+    {
       "id": "overlay", "label": "Performance overlay", "group": "Display",
       "help": "The frame rate (and with Detailed the graphics card, processor and memory) in the top right corner. F8 in the game switches it.",
       "choices": [

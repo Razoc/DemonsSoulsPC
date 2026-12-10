@@ -128,6 +128,20 @@ namespace DemonsSoulsPC.App.ViewModels
             }
         }
 
+        public bool KeyboardMouse
+        {
+            get => _mainViewModel.Settings.KeyboardMouse;
+            set
+            {
+                if (_mainViewModel.Settings.KeyboardMouse != value)
+                {
+                    _mainViewModel.Settings.KeyboardMouse = value;
+                    OnPropertyChanged();
+                    _mainViewModel.OnPropertyChanged(nameof(MainWindowViewModel.Settings));
+                }
+            }
+        }
+
         public string MotionNote => "Motion sensors (shake/tilt) work on DualSense and Switch Pro controllers. Xbox and generic pads: press View/Back to tilt with right stick, press again to stop.";
 
         public string VibrationNote => "Vibration sets Xbox, Switch and other pads; a DualSense keeps its own haptics. " +

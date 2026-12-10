@@ -302,6 +302,9 @@ namespace DemonsSoulsPC.App.Services
             if (settings.VSync && !frameGen) args.AddRange(new[] { "-PresentMode", "Fifo" });
             if (settings.LowLatency) args.Add("-LowLatency");
 
+            // Keyboard and mouse (the Controller page): the engine's layout, added to its bindings for this launch only.
+            if (settings.KeyboardMouse) args.Add("-KeyboardMouseControls");
+
             // Graphics: 0 standard (as on the PS5), 1 low, 2 lowest (shorter shadows and distant detail, smaller
             // textures): faster where the processor or the video memory limits.
             if (settings.Lighting == 1) args.AddRange(new[] { "-Quality", "low", "-TextureReduce", "1" });

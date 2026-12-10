@@ -66,6 +66,11 @@ namespace DemonsSoulsPC.App.Models
         [JsonPropertyName("switchboost")]
         public bool SwitchBoost { get; set; } = true;
 
+        // Keyboard and mouse controls (issues #16, #17, #28): the engine's own layout, run-windows.ps1
+        // -KeyboardMouseControls (W A S D, mouse camera, clicks for R1/R2...); a controller still works beside it.
+        [JsonPropertyName("keyboardmouse")]
+        public bool KeyboardMouse { get; set; } = false;
+
         // Installation settings
         [JsonPropertyName("installPath")]
         public string? InstallPath { get; set; }
