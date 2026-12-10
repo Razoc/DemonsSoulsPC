@@ -23,6 +23,10 @@ namespace DemonsSoulsPC.App.Services
 
         private string Engine => GameSetup.EngineDirectory(_rootDirectory);
 
+        // After a game that ended on an engine error (code 321): its message and what to do, for the launcher to show.
+        public string? LastEngineError { get; private set; }
+        public string? LastEngineAdvice { get; private set; }
+
         // Starts the game: the engine's own launch script (Build\Engine\run-windows.ps1, hidden) with the options
         // the settings give; it prepares the shaders when needed, starts kyty_emulator.exe and waits for it (-Follow).
         public async Task<int> LaunchGameAsync(AppSettings settings, HardwareInfo? hardware = null)
@@ -206,6 +210,9 @@ namespace DemonsSoulsPC.App.Services
             var memory = MemoryCheck.RemoveMemorySavings(Engine);
             memory += "\r\n" + EngineTitle.Apply(Engine); // the window's title: "Demon's Souls PC"
             try { memory += "\r\n" + await Task.Run(MemoryCheck.FreeUpForEngine); } catch { }
+            try { memory += "\r\n" + MemoryCheck.DescribeCommit(); } catch { }
+            LastEngineError = null;
+            LastEngineAdvice = null;
             try
             {
                 File.WriteAllText(Path.Combine(logs, "dspc-launch.log"),
@@ -229,6 +236,11 @@ namespace DemonsSoulsPC.App.Services
             await Task.Run(() => process.WaitForExit());
             lock (outLog) outLog.Dispose();
             report.Finish(process.ExitCode);
+            if (process.ExitCode != 0)
+            {
+                LastEngineError = report.EngineErrorText;
+                LastEngineAdvice = report.EngineAdvice;
+            }
             return process.ExitCode;
         }
 

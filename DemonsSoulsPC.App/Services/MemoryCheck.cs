@@ -139,6 +139,20 @@ namespace DemonsSoulsPC.App.Services
             return sums.OrderByDescending(kv => kv.Value).Take(count).Select(kv => (kv.Key, kv.Value)).ToList();
         }
 
+        // The engine commits its guest direct memory at once at start (13 824 MiB in v20261121, memoryAddressSpace.inc):
+        // when the commit left (RAM + paging file, less what is committed) is short of it, it stops with code 321,
+        // "could not reserve ... direct memory" (issues #23, #24). One line for the logs: the commit left and the limit.
+        public static string DescribeCommit()
+        {
+            var status = new MemoryStatusEx { Length = (uint)Marshal.SizeOf(typeof(MemoryStatusEx)) };
+            if (!GlobalMemoryStatusEx(ref status)) return "Mémoire engageable : inconnue";
+            var line = $"Mémoire engageable libre (RAM + fichier d'échange) : {Gb(status.AvailPageFile)} Go sur {Gb(status.TotalPageFile)} Go";
+            if (status.AvailPageFile < EngineCommit) line += $" ; le moteur en réserve {Gb(EngineCommit)} Go au démarrage : agrandir le fichier d'échange";
+            return line;
+        }
+
+        private const ulong EngineCommit = 13824UL << 20;
+
         // One line for the session report: free RAM at launch and the programs holding the most.
         public static string Describe()
         {

@@ -28,6 +28,9 @@
     "3221226505": "Demon's Souls PC stopped because of a crash. Please send a report from the launcher: it includes Logs/dspc-summary.log, which tells us your PC, settings and what went wrong.",
     "-1073741515": "A file the game needs is missing (a DLL). Reinstall Demon's Souls PC from the launcher.",
     "3221225781": "A file the game needs is missing (a DLL). Reinstall Demon's Souls PC from the launcher.",
+    "321": "The game engine stopped on an error. The end of Logs/dspc-summary.log (\"[En bref]\") gives the error and what to do; the most common are a paging file too small for the memory the game reserves at start, and a graphics card the engine does not support (GeForce GTX 900/10). Please send a report from the launcher if it is something else.",
+    "-1073741571": "Demon's Souls PC stopped because of a crash (stack overflow). Please send a report from the launcher: it includes Logs/dspc-summary.log, which tells us your PC, settings and what went wrong.",
+    "3221225725": "Demon's Souls PC stopped because of a crash (stack overflow). Please send a report from the launcher: it includes Logs/dspc-summary.log, which tells us your PC, settings and what went wrong.",
     "2": "Demon's Souls PC could not start the game. Please send a report from the launcher: Logs/dspc-error.log says why."
   },
   "config": [

@@ -302,6 +302,15 @@ namespace DemonsSoulsPC.App.ViewModels
 
                 StatusMessage = exitCode == 0 ? Loc.T("Game exited normally") : Loc.T("Game exited with code {0}", exitCode);
 
+                // The engine stopped on its own error (code 321): say which, and what to do when it is a known one.
+                if (exitCode != 0 && _launcherService.LastEngineError != null)
+                {
+                    var text = Loc.T("The game stopped on an engine error:") + "\n\n" + _launcherService.LastEngineError;
+                    if (_launcherService.LastEngineAdvice != null) text += "\n\n" + _launcherService.LastEngineAdvice;
+                    text += "\n\n" + Loc.T("Details: Logs\\dspc-summary.log (attach it to a bug report).");
+                    MessageBox.Show(text, "Demon’s Souls PC", MessageBoxButton.OK, MessageBoxImage.Warning);
+                }
+
                 // The in-game menu may have changed the settings file: take its values back.
                 Settings = _settingsManager.Load();
                 OnPropertyChanged(nameof(Settings));
