@@ -110,7 +110,7 @@
     },
     {
       "id": "keyboard", "label": "Keyboard and mouse", "group": "Controls",
-      "help": "Play with keyboard and mouse (a controller still works): W A S D to move, mouse for the camera, left / right click to attack, E to interact, Space to dodge, Escape for the menu.",
+      "help": "Play with keyboard and mouse (a controller still works): W A S D to move (Z Q S D on an AZERTY keyboard), F7 to turn the camera with the mouse (F7 again to release it), left / right click to attack, E to interact, Space to dodge, Escape for the menu.",
       "choices": [
         { "label": "Off", "set": { "keyboardmouse": "false" } },
         { "label": "On", "set": { "keyboardmouse": "true" } }
