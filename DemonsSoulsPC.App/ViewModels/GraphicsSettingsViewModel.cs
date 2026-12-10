@@ -48,8 +48,8 @@ namespace DemonsSoulsPC.App.ViewModels
         }
 
         // Resolution
-        // Indices 0..3 = 16:9, indices 4..5 = 21:9 ultrawide (#58)
-        public string[] ResolutionLabels => new[] { "1280 x 720", "1600 x 900", "1920 x 1080", "2560 x 1440", "2560 x 1080 (21:9)", "3440 x 1440 (21:9)" };
+        // Indices 0..3 = 16:9, indices 4..5 = 21:9 ultrawide (#58), indices 6..7 = 32:9 super ultrawide (#34)
+        public string[] ResolutionLabels => new[] { "1280 x 720", "1600 x 900", "1920 x 1080", "2560 x 1440", "2560 x 1080 (21:9)", "3440 x 1440 (21:9)", "3840 x 1080 (32:9)", "5120 x 1440 (32:9)" };
 
         public int ResolutionIndex
         {
@@ -170,7 +170,7 @@ namespace DemonsSoulsPC.App.ViewModels
                     }
                     else if (!value && _mainViewModel.Settings.Size >= 4)
                     {
-                        _mainViewModel.Settings.Size = _mainViewModel.Settings.Size == 5 ? 3 : 2;
+                        _mainViewModel.Settings.Size = _mainViewModel.Settings.Size == 5 || _mainViewModel.Settings.Size == 7 ? 3 : 2;
                     }
                     OnPropertyChanged();
                     OnPropertyChanged(nameof(ResolutionIndex));

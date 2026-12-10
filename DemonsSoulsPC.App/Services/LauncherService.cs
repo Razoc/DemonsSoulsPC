@@ -273,11 +273,13 @@ namespace DemonsSoulsPC.App.Services
             var args = new List<string> { "-Game", GameFolder(settings) };
             var sets = new List<string>();
 
-            // Window size; indices 4 and 5 are 21:9 (the game renders its 3D wider: -Aspect 21:9).
-            var sizeValues = new[,] { { 1280, 720 }, { 1600, 900 }, { 1920, 1080 }, { 2560, 1440 }, { 2560, 1080 }, { 3440, 1440 } };
+            // Window size; indices 4 and 5 are 21:9, 6 and 7 are 32:9 (issue #34): the game renders its 3D wider
+            // (-Aspect 21:9 / 32:9, "up to 32:9" in run-windows.ps1; its own launcher offers the same 32:9 sizes).
+            var sizeValues = new[,] { { 1280, 720 }, { 1600, 900 }, { 1920, 1080 }, { 2560, 1440 }, { 2560, 1080 }, { 3440, 1440 }, { 3840, 1080 }, { 5120, 1440 } };
             int size = settings.Size >= 0 && settings.Size < sizeValues.GetLength(0) ? settings.Size : 2;
             args.AddRange(new[] { "-Width", sizeValues[size, 0].ToString(), "-Height", sizeValues[size, 1].ToString() });
-            if (size >= 4) args.AddRange(new[] { "-Aspect", "21:9" });
+            if (size >= 6) args.AddRange(new[] { "-Aspect", "32:9" });
+            else if (size >= 4) args.AddRange(new[] { "-Aspect", "21:9" });
 
             // Full screen; RecompLauncher's Big Picture mode (controller, couch) always.
             if (settings.Fullscreen || Environment.GetEnvironmentVariable("RECOMPLAUNCHER_MODE") == "bigpicture")
