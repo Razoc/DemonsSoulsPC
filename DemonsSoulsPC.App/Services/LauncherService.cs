@@ -318,6 +318,17 @@ namespace DemonsSoulsPC.App.Services
             if (settings.Lighting == 1) args.AddRange(new[] { "-Quality", "low", "-TextureReduce", "1" });
             else if (settings.Lighting == 2) args.AddRange(new[] { "-Quality", "lowest", "-TextureReduce", "2" });
 
+            // Demon's Souls' own settings (engine convars, KYTY_GAME_CONVARS): the network check skipped, motion blur and
+            // vignette off. -Set replaces the variable that -Quality fills in run-windows.ps1, so the quality's
+            // settings go into it too (a copy of the script's: to keep in step with the runtime).
+            var convars = GameConvars(settings);
+            if (convars.Count > 0)
+            {
+                if (settings.Lighting == 1) convars.Insert(0, QualityLowConvars);
+                else if (settings.Lighting == 2) convars.Insert(0, QualityLowestConvars);
+                sets.Add("KYTY_GAME_CONVARS=" + string.Join(";", convars));
+            }
+
             // Upscaling, through Demon's Souls' own PS5 Pro path (src/loader/demonsSoulsSuperResolution.h): the upscaler in
             // place of Sony's, its output at the window's height (-OutputHeight, 1080-2159: the default 3840x2160 output cost
             // an RTX 5070 60 -> 43 FPS in DLSS Quality). 1-5 = NVIDIA DLSS (sl.dlss + nvngx_dlss in Build\Engine\streamline;
@@ -356,6 +367,24 @@ namespace DemonsSoulsPC.App.Services
 
             if (sets.Count > 0) args.AddRange(new[] { "-Set", string.Join(",", sets) });
             return args;
+        }
+
+        // run-windows.ps1's $qualityConvars (-Quality low / lowest), as the engine v20261121 has them.
+        internal const string QualityLowConvars = "r_forceViewportHeightForPixelSizeCalc=720;sunShadowMaxDistance=125";
+        internal const string QualityLowestConvars = "r_forceViewportHeightForPixelSizeCalc=480;sunShadowMaxDistance=60;r_enableAmbientShadowing=false;r_enableSpotShadows=false;r_projectedDecalEnable=false";
+
+        // Tested in game (720p, Boletaria tutorial): without the network check, Continue, Load Game and New Game go
+        // straight on (no "Unable to connect to the server"); without the vignette the picture's edges are 16-74%
+        // brighter, its centre unchanged. Motion blur: a turning camera smears the walls by default; with
+        // r_motionBlurEnable=false no smear was seen, but the two runs did not frame the same scene. The vignette
+        // override turns off the vignette the game's areas set themselves, which r_vignetteEnable alone may not.
+        internal static List<string> GameConvars(AppSettings settings)
+        {
+            var convars = new List<string>();
+            if (settings.SkipNetworkCheck) convars.Add("cp11_networking_skipNetworkCheckStep=true");
+            if (!settings.MotionBlur) convars.Add("r_motionBlurEnable=false");
+            if (!settings.Vignette) convars.Add("r_vignetteOverrideEnable=true;r_vignetteEnable=false;r_vignetteIntensity=0");
+            return convars;
         }
 
         // Frames shown per game frame for a frame generation mode (1-3 NVIDIA x2-x4, 4 AMD FSR 3 x2), 1 without.

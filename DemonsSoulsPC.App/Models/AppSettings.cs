@@ -45,6 +45,18 @@ namespace DemonsSoulsPC.App.Models
         [JsonPropertyName("lowlatency")]
         public bool LowLatency { get; set; } = false;
 
+        // Demon's Souls' own image effects (KYTY_GAME_CONVARS), on as on the PS5 (LauncherService.GameConvars).
+        [JsonPropertyName("motionblur")]
+        public bool MotionBlur { get; set; } = true;
+
+        [JsonPropertyName("vignette")]
+        public bool Vignette { get; set; } = true;
+
+        // The game's network check at Continue, Load Game and New Game: on a PC it always fails ("Unable to connect to the server",
+        // then "Continue offline"). Skipped by default (cp11_networking_skipNetworkCheckStep).
+        [JsonPropertyName("skipnetcheck")]
+        public bool SkipNetworkCheck { get; set; } = true;
+
         // 0.2.2: the goal last picked on the Graphics page (GoalPlanner: 0 custom, 1 smooth, 2 balanced, 3 quiet).
         [JsonPropertyName("goal")]
         public int Goal { get; set; } = 0;

@@ -126,6 +126,33 @@
         { "label": "Detailed", "set": { "overlay": "2" } }
       ],
       "defaults": { "overlay": "0" }
+    },
+    {
+      "id": "motionblur", "label": "Motion blur", "group": "Picture",
+      "help": "The game's blur when the camera turns fast. Off, the picture stays sharp in motion.",
+      "choices": [
+        { "label": "On", "set": { "motionblur": "true" } },
+        { "label": "Off", "set": { "motionblur": "false" } }
+      ],
+      "defaults": { "motionblur": "true" }
+    },
+    {
+      "id": "vignette", "label": "Vignette", "group": "Picture",
+      "help": "The darkening of the picture's edges. Off, the edges are as bright as the centre.",
+      "choices": [
+        { "label": "On", "set": { "vignette": "true" } },
+        { "label": "Off", "set": { "vignette": "false" } }
+      ],
+      "defaults": { "vignette": "true" }
+    },
+    {
+      "id": "netcheck", "label": "Network check", "group": "Controls",
+      "help": "On a PC the game never reaches its servers. Skipped, Continue loads the game without \"Unable to connect to the server\" and \"Continue offline\".",
+      "choices": [
+        { "label": "Skipped", "set": { "skipnetcheck": "true" } },
+        { "label": "As on the PS5", "set": { "skipnetcheck": "false" } }
+      ],
+      "defaults": { "skipnetcheck": "true" }
     }
   ],
   "actions": [

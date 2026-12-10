@@ -338,6 +338,35 @@ namespace DemonsSoulsPC.App.ViewModels
             }
         }
 
+        // Demon's Souls' own image effects (LauncherService.GameConvars).
+        public bool MotionBlur
+        {
+            get => _mainViewModel.Settings.MotionBlur;
+            set
+            {
+                if (_mainViewModel.Settings.MotionBlur != value)
+                {
+                    _mainViewModel.Settings.MotionBlur = value;
+                    OnPropertyChanged();
+                    _mainViewModel.OnPropertyChanged(nameof(MainWindowViewModel.Settings));
+                }
+            }
+        }
+
+        public bool Vignette
+        {
+            get => _mainViewModel.Settings.Vignette;
+            set
+            {
+                if (_mainViewModel.Settings.Vignette != value)
+                {
+                    _mainViewModel.Settings.Vignette = value;
+                    OnPropertyChanged();
+                    _mainViewModel.OnPropertyChanged(nameof(MainWindowViewModel.Settings));
+                }
+            }
+        }
+
         // FPS counter (Demon’s Souls PC 0.2.1): a plain switch for the overlay's "FPS only" mode. Turning it on keeps a
         // more detailed overlay already chosen on the Advanced page.
         public bool FpsCounter
