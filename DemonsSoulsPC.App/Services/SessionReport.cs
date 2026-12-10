@@ -204,7 +204,12 @@ namespace DemonsSoulsPC.App.Services
 
         private string FpsSummary()
         {
-            if (_samples.Count == 0) return "Pas encore de mesure (la fenêtre du jeu n'a pas affiché de FPS).\n";
+            // The FPS come from the engine's title ("fps: N"), which the launcher replaces with "Demon's Souls PC"
+            // (EngineTitle) unless DSPC_TITLE_FPS=1: without it there is nothing to measure, whatever the frame rate.
+            if (_samples.Count == 0)
+                return Environment.GetEnvironmentVariable("DSPC_TITLE_FPS") == "1"
+                    ? "Pas encore de mesure (la fenêtre du jeu n'a pas affiché de FPS).\n"
+                    : "Pas de mesure : le titre de la fenêtre, d'où viennent les FPS, est remplacé par « " + EngineTitle.Title + " ». Pour les mesurer, lancer avec la variable d'environnement DSPC_TITLE_FPS=1.\n";
             // Loading screens and menus count too: the per-minute list shows where the frame rate fell.
             var values = _samples.Select(x => x.Fps).ToList();
             var sorted = values.OrderBy(v => v).ToList();
