@@ -76,7 +76,8 @@ namespace DemonsSoulsPC.App.Services
             ["Selected folder does not exist."] = "Le dossier choisi n'existe pas.",
             ["eboot.bin not found in the selected folder. Please select the game dump root folder (containing eboot.bin)."] =
                 "eboot.bin introuvable dans ce dossier. Choisis le dossier racine du dump (celui qui contient eboot.bin).",
-            ["Neither a 'data' directory nor 'app0.zar' was found in the game dump."] = "Ni dossier « data » ni « app0.zar » dans ce dump.",
+            ["The game data (levels, textures, sound...) was not found in this folder. Choose the whole game folder copied from the PS5 (app0), not a folder with only eboot.bin, sce_module and sce_sys."] =
+                "Les données du jeu (levels, textures, sound…) sont introuvables dans ce dossier. Choisis le dossier complet du jeu copié depuis la PS5 (app0), pas un dossier qui ne contient que eboot.bin, sce_module et sce_sys.",
             [" (not tested; features this version does not support turn themselves off)"] = " (non testée ; les fonctions non gérées par cette version se désactivent toutes seules)",
 
             // Game setup progress
