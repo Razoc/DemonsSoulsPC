@@ -23,6 +23,10 @@ namespace DemonsSoulsPC.App.Services
 
         private string Engine => GameSetup.EngineDirectory(_rootDirectory);
 
+        // After a game that ended on an engine error (code 321): its message and what to do, for the launcher to show.
+        public string? LastEngineError { get; private set; }
+        public string? LastEngineAdvice { get; private set; }
+
         // Starts the game: the engine's own launch script (Build\Engine\run-windows.ps1, hidden) with the options
         // the settings give; it prepares the shaders when needed, starts kyty_emulator.exe and waits for it (-Follow).
         public async Task<int> LaunchGameAsync(AppSettings settings, HardwareInfo? hardware = null)
@@ -206,6 +210,9 @@ namespace DemonsSoulsPC.App.Services
             var memory = MemoryCheck.RemoveMemorySavings(Engine);
             memory += "\r\n" + EngineTitle.Apply(Engine); // the window's title: "Demon's Souls PC"
             try { memory += "\r\n" + await Task.Run(MemoryCheck.FreeUpForEngine); } catch { }
+            try { memory += "\r\n" + MemoryCheck.DescribeCommit(); } catch { }
+            LastEngineError = null;
+            LastEngineAdvice = null;
             try
             {
                 File.WriteAllText(Path.Combine(logs, "dspc-launch.log"),
@@ -229,6 +236,11 @@ namespace DemonsSoulsPC.App.Services
             await Task.Run(() => process.WaitForExit());
             lock (outLog) outLog.Dispose();
             report.Finish(process.ExitCode);
+            if (process.ExitCode != 0)
+            {
+                LastEngineError = report.EngineErrorText;
+                LastEngineAdvice = report.EngineAdvice;
+            }
             return process.ExitCode;
         }
 
@@ -261,11 +273,13 @@ namespace DemonsSoulsPC.App.Services
             var args = new List<string> { "-Game", GameFolder(settings) };
             var sets = new List<string>();
 
-            // Window size; indices 4 and 5 are 21:9 (the game renders its 3D wider: -Aspect 21:9).
-            var sizeValues = new[,] { { 1280, 720 }, { 1600, 900 }, { 1920, 1080 }, { 2560, 1440 }, { 2560, 1080 }, { 3440, 1440 } };
+            // Window size; indices 4 and 5 are 21:9, 6 and 7 are 32:9 (issue #34): the game renders its 3D wider
+            // (-Aspect 21:9 / 32:9, "up to 32:9" in run-windows.ps1; its own launcher offers the same 32:9 sizes).
+            var sizeValues = new[,] { { 1280, 720 }, { 1600, 900 }, { 1920, 1080 }, { 2560, 1440 }, { 2560, 1080 }, { 3440, 1440 }, { 3840, 1080 }, { 5120, 1440 } };
             int size = settings.Size >= 0 && settings.Size < sizeValues.GetLength(0) ? settings.Size : 2;
             args.AddRange(new[] { "-Width", sizeValues[size, 0].ToString(), "-Height", sizeValues[size, 1].ToString() });
-            if (size >= 4) args.AddRange(new[] { "-Aspect", "21:9" });
+            if (size >= 6) args.AddRange(new[] { "-Aspect", "32:9" });
+            else if (size >= 4) args.AddRange(new[] { "-Aspect", "21:9" });
 
             // Full screen; RecompLauncher's Big Picture mode (controller, couch) always.
             if (settings.Fullscreen || Environment.GetEnvironmentVariable("RECOMPLAUNCHER_MODE") == "bigpicture")
@@ -290,10 +304,30 @@ namespace DemonsSoulsPC.App.Services
             if (settings.VSync && !frameGen) args.AddRange(new[] { "-PresentMode", "Fifo" });
             if (settings.LowLatency) args.Add("-LowLatency");
 
+            // Keyboard and mouse (the Controller page): the engine's layout, added to its bindings for this launch only.
+            // On a keyboard not laid out as QWERTY (AZERTY...), its letters by their place (ZQSD), not by their name.
+            if (settings.KeyboardMouse)
+            {
+                args.Add("-KeyboardMouseControls");
+                var bindings = KeyboardPositions.BindingsForThisKeyboard();
+                if (bindings != null) args.AddRange(new[] { "-KeyboardMouseBindings", bindings });
+            }
+
             // Graphics: 0 standard (as on the PS5), 1 low, 2 lowest (shorter shadows and distant detail, smaller
             // textures): faster where the processor or the video memory limits.
             if (settings.Lighting == 1) args.AddRange(new[] { "-Quality", "low", "-TextureReduce", "1" });
             else if (settings.Lighting == 2) args.AddRange(new[] { "-Quality", "lowest", "-TextureReduce", "2" });
+
+            // Demon's Souls' own settings (engine convars, KYTY_GAME_CONVARS): the network check skipped, motion blur and
+            // vignette off. -Set replaces the variable that -Quality fills in run-windows.ps1, so the quality's
+            // settings go into it too (a copy of the script's: to keep in step with the runtime).
+            var convars = GameConvars(settings);
+            if (convars.Count > 0)
+            {
+                if (settings.Lighting == 1) convars.Insert(0, QualityLowConvars);
+                else if (settings.Lighting == 2) convars.Insert(0, QualityLowestConvars);
+                sets.Add("KYTY_GAME_CONVARS=" + string.Join(";", convars));
+            }
 
             // Upscaling, through Demon's Souls' own PS5 Pro path (src/loader/demonsSoulsSuperResolution.h): the upscaler in
             // place of Sony's, its output at the window's height (-OutputHeight, 1080-2159: the default 3840x2160 output cost
@@ -316,6 +350,14 @@ namespace DemonsSoulsPC.App.Services
             // Performance overlay (F8 in the game switches it): 1 frame rate, 2 detailed.
             if (settings.Overlay >= 1) sets.Add($"KYTY_FPS_HUD={Math.Min(settings.Overlay, 2)}");
 
+            // Vibration strength (Controller page): the engine's KYTY_PAD_RUMBLE_GAIN (controller.cpp, commit 65433d2e:
+            // linear, 0-16, 1 by default, 0 = off), for the pads without DualSense haptics (Xbox, DualShock 4...): a
+            // DualSense with haptics takes the game's vibration through KYTY_DUALSENSE_* instead. Since the 0.2 engine
+            // the setting reached nothing.
+            var rumble = settings.EffectiveRumblePercent;
+            if (rumble != 100)
+                sets.Add("KYTY_PAD_RUMBLE_GAIN=" + (rumble / 100.0).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture));
+
             // Shader preparation (the PS5 shaders translated for this PC, kept in _PipelineCache\static\*.prefetch): done
             // before the game starts, on every thread but two. Left to the engine it runs beside the game on 2-4 threads
             // for minutes, and a session closed early starts it over: 17 s instead on a 16-thread PC, nothing once cached.
@@ -333,6 +375,24 @@ namespace DemonsSoulsPC.App.Services
 
             if (sets.Count > 0) args.AddRange(new[] { "-Set", string.Join(",", sets) });
             return args;
+        }
+
+        // run-windows.ps1's $qualityConvars (-Quality low / lowest), as the engine v20261121 has them.
+        internal const string QualityLowConvars = "r_forceViewportHeightForPixelSizeCalc=720;sunShadowMaxDistance=125";
+        internal const string QualityLowestConvars = "r_forceViewportHeightForPixelSizeCalc=480;sunShadowMaxDistance=60;r_enableAmbientShadowing=false;r_enableSpotShadows=false;r_projectedDecalEnable=false";
+
+        // Tested in game (720p, Boletaria tutorial): without the network check, Continue, Load Game and New Game go
+        // straight on (no "Unable to connect to the server"); without the vignette the picture's edges are 16-74%
+        // brighter, its centre unchanged. Motion blur: a turning camera smears the walls by default; with
+        // r_motionBlurEnable=false no smear was seen, but the two runs did not frame the same scene. The vignette
+        // override turns off the vignette the game's areas set themselves, which r_vignetteEnable alone may not.
+        internal static List<string> GameConvars(AppSettings settings)
+        {
+            var convars = new List<string>();
+            if (settings.SkipNetworkCheck) convars.Add("cp11_networking_skipNetworkCheckStep=true");
+            if (!settings.MotionBlur) convars.Add("r_motionBlurEnable=false");
+            if (!settings.Vignette) convars.Add("r_vignetteOverrideEnable=true;r_vignetteEnable=false;r_vignetteIntensity=0");
+            return convars;
         }
 
         // Frames shown per game frame for a frame generation mode (1-3 NVIDIA x2-x4, 4 AMD FSR 3 x2), 1 without.

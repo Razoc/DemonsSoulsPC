@@ -208,6 +208,21 @@ namespace DemonsSoulsPC.App.ViewModels
             }
         }
 
+        // The game's network check (LauncherService.GameConvars).
+        public bool SkipNetworkCheck
+        {
+            get => _mainViewModel.Settings.SkipNetworkCheck;
+            set
+            {
+                if (_mainViewModel.Settings.SkipNetworkCheck != value)
+                {
+                    _mainViewModel.Settings.SkipNetworkCheck = value;
+                    OnPropertyChanged();
+                    _mainViewModel.OnPropertyChanged(nameof(MainWindowViewModel.Settings));
+                }
+            }
+        }
+
         public bool SkipIntro
         {
             get => _mainViewModel.Settings.SkipIntro;

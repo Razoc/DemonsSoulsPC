@@ -75,6 +75,16 @@
                 </Grid>
             </Border>
 
+            <Border Style="{StaticResource SettingRowStyle}" ToolTip="{svc:Tr 'UI.SkipNetworkCheckTip'}">
+                <Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{svc:Tr 'UI.SkipNetworkCheck'}" Style="{StaticResource SettingLabelStyle}"/>
+                        <TextBlock Style="{StaticResource Info}"/>
+                    </StackPanel>
+                    <CheckBox IsChecked="{Binding SkipNetworkCheck}" Style="{StaticResource ToggleSwitchStyle}"/>
+                </Grid>
+            </Border>
+
             <Border Style="{StaticResource SettingRowStyle}" Visibility="Collapsed">
                 <Grid>
                     <TextBlock Text="{svc:Tr 'UI.SkipIntro'}" Style="{StaticResource SettingLabelStyle}"/>
