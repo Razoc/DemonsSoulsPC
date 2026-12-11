@@ -221,7 +221,10 @@ namespace DemonsSoulsPC.App.Services
             catch { }
             // Logs\dspc-summary.log (what RecompLauncher's report needs in one file, also appended to the logs it may send)
             // and the engine log's useful part.
-            using var report = new SessionReport(_rootDirectory, settings, psi.Arguments);
+            // Built and finished off the window's thread: its WMI queries and the reading of the engine's logs froze the
+            // launcher for a few seconds at each start and end of a game.
+            var arguments = psi.Arguments;
+            using var report = await Task.Run(() => new SessionReport(_rootDirectory, settings, arguments));
             var outLog = new StreamWriter(Path.Combine(logs, "game-run.log"), false, new UTF8Encoding(false)) { AutoFlush = true };
             using var process = new Process { StartInfo = psi };
             process.OutputDataReceived += (sender, e) => { if (e.Data != null) { lock (outLog) outLog.WriteLine(e.Data); report.Output(e.Data); } };
@@ -235,7 +238,8 @@ namespace DemonsSoulsPC.App.Services
             // WaitForExit() without a timeout also waits for the end of both outputs.
             await Task.Run(() => process.WaitForExit());
             lock (outLog) outLog.Dispose();
-            report.Finish(process.ExitCode);
+            var exitCode = process.ExitCode;
+            await Task.Run(() => report.Finish(exitCode));
             if (process.ExitCode != 0)
             {
                 LastEngineError = report.EngineErrorText;
