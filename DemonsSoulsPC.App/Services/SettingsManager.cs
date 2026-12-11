@@ -7,7 +7,19 @@ namespace DemonsSoulsPC.App.Services
     public class SettingsManager
     {
         private readonly string _settingsPath;
-        private AppSettings? _cachedSettings;
+
+        // One settings object per file for the whole launcher. The main window, the launcher, the update check and
+        // the installer each make their own SettingsManager: with a cache per instance, one of them saving its stale
+        // copy wrote back what another had just changed (a resolution lost after "Ignore this version").
+        private static readonly object CacheLock = new object();
+        private static readonly System.Collections.Generic.Dictionary<string, AppSettings> Cache =
+            new System.Collections.Generic.Dictionary<string, AppSettings>(StringComparer.OrdinalIgnoreCase);
+
+        private AppSettings? _cachedSettings
+        {
+            get { lock (CacheLock) return Cache.TryGetValue(_settingsPath, out var s) ? s : null; }
+            set { lock (CacheLock) { if (value == null) Cache.Remove(_settingsPath); else Cache[_settingsPath] = value; } }
+        }
 
         public SettingsManager(string rootDirectory)
         {
@@ -39,6 +51,9 @@ namespace DemonsSoulsPC.App.Services
                 }
                 catch
                 {
+                    // An unreadable file (cut short by a crash, or edited by hand): keep it beside the new one, so the
+                    // next save does not destroy the game path and the rest without a trace.
+                    try { File.Copy(_settingsPath, _settingsPath + ".unreadable-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"), true); } catch { }
                     _cachedSettings = new AppSettings();
                     return _cachedSettings;
                 }
@@ -57,8 +72,12 @@ namespace DemonsSoulsPC.App.Services
                 Directory.CreateDirectory(directory);
             }
 
+            // Written beside, then swapped in: a crash or a full disk mid-write leaves the old file whole.
             var json = Json.Serialize(settings);
-            File.WriteAllText(_settingsPath, json);
+            var temp = _settingsPath + ".tmp";
+            File.WriteAllText(temp, json);
+            if (File.Exists(_settingsPath)) File.Replace(temp, _settingsPath, null);
+            else File.Move(temp, _settingsPath);
         }
 
         public string GetSettingsPath() => _settingsPath;
