@@ -350,6 +350,12 @@ namespace DemonsSoulsPC.App.Services
             // Performance overlay (F8 in the game switches it): 1 frame rate, 2 detailed.
             if (settings.Overlay >= 1) sets.Add($"KYTY_FPS_HUD={Math.Min(settings.Overlay, 2)}");
 
+            // Vibration strength (Controller page): the engine's KYTY_PAD_RUMBLE_GAIN, 1.0 by default ("Pad rumble: ...
+            // KYTY_PAD_RUMBLE_GAIN 1.0" in its log). Since the 0.2 engine the setting reached nothing.
+            var rumble = settings.EffectiveRumblePercent;
+            if (rumble != 100)
+                sets.Add("KYTY_PAD_RUMBLE_GAIN=" + (rumble / 100.0).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture));
+
             // Shader preparation (the PS5 shaders translated for this PC, kept in _PipelineCache\static\*.prefetch): done
             // before the game starts, on every thread but two. Left to the engine it runs beside the game on 2-4 threads
             // for minutes, and a session closed early starts it over: 17 s instead on a 16-thread PC, nothing once cached.

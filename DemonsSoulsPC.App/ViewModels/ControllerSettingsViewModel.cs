@@ -76,7 +76,7 @@ namespace DemonsSoulsPC.App.ViewModels
             get
             {
                 int percent = _mainViewModel.Settings.EffectiveRumblePercent;
-                int index = Array.IndexOf(RumblePresets, percent);
+                int index = _customRumble ? -1 : Array.IndexOf(RumblePresets, percent);
                 return index >= 0 ? index : RumblePresets.Length - 1;
             }
             set
@@ -84,14 +84,19 @@ namespace DemonsSoulsPC.App.ViewModels
                 if (value < 0 || value >= RumblePresets.Length) return;
                 if (RumblePresets[value] < 0)
                 {
-                    // "Custom": keep the strength and unlock the number box.
+                    // "Custom": keep the strength and unlock the number box. Remembered here: recomputed from the
+                    // percent alone, the index fell back on the matching preset and the box never showed.
+                    _customRumble = true;
                     OnPropertyChanged(nameof(RumbleIndex));
                     OnPropertyChanged(nameof(IsCustomRumble));
                     return;
                 }
+                _customRumble = false;
                 SetRumblePercent(RumblePresets[value]);
             }
         }
+
+        private bool _customRumble;
 
         public bool IsCustomRumble => RumblePresets[RumbleIndex] < 0;
 
