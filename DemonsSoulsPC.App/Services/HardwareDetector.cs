@@ -281,11 +281,13 @@ namespace DemonsSoulsPC.App.Services
             // NVIDIA RTX 20 series and newer: DLSS and Reflex
             // Workstation cards: their number is not a series. Quadro RTX 4000-8000 are Turing (as the 20 series),
             // RTX A2000-A6000 Ampere (30), "RTX 4000 Ada Generation" Ada (40), "RTX PRO 6000 Blackwell" Blackwell (50).
+            // ("Display Adapter" holds "ada": NVIDIA RTX cards only.)
             var name = gpu.Name.ToLowerInvariant();
-            if (name.Contains("blackwell")) gpu.RtxSeries = 50;
-            else if (name.Contains(" ada")) gpu.RtxSeries = 40;
-            else if (Regex.IsMatch(name, @"rtx\s+a\d{3,4}")) gpu.RtxSeries = 30;
-            else if (name.Contains("quadro rtx")) gpu.RtxSeries = 20;
+            bool rtx = gpu.Vendor == "NVIDIA" && name.Contains("rtx");
+            if (rtx && name.Contains("blackwell")) gpu.RtxSeries = 50;
+            else if (rtx && Regex.IsMatch(name, @"\bada\b")) gpu.RtxSeries = 40;
+            else if (rtx && Regex.IsMatch(name, @"rtx\s+a\d{3,4}")) gpu.RtxSeries = 30;
+            else if (rtx && name.Contains("quadro rtx")) gpu.RtxSeries = 20;
             else
             {
                 var match = Regex.Match(gpu.Name, @"RTX\s*(\d{1,2})\d{2}", RegexOptions.IgnoreCase);
