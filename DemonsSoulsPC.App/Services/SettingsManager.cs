@@ -40,6 +40,8 @@ namespace DemonsSoulsPC.App.Services
                     _cachedSettings = Json.Deserialize<AppSettings>(json) ?? new AppSettings();
                     // Older files only have the preset index ("rumble"); make the percent explicit.
                     _cachedSettings.NormalizeRumble();
+                    // "Everything" (3) is gone: the engine has no level above 2.
+                    if (_cachedSettings.Overlay > 2) _cachedSettings.Overlay = 2;
                     // 0.1.x files: frame rate 0..6 -> 30 / 60 / 120, and their "quality (4K)" choice -> standard.
                     if (_cachedSettings.FpsVersion < 3)
                     {

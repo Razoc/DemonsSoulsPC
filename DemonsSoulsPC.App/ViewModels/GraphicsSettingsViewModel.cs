@@ -386,7 +386,8 @@ namespace DemonsSoulsPC.App.ViewModels
         }
 
         // Performance Overlay
-        public string[] OverlayLabels => new[] { Loc.T("UI.OverlayOff"), Loc.T("UI.OverlayFps"), Loc.T("UI.OverlayCompact"), Loc.T("UI.OverlayFull") };
+        // The engine's three levels (KYTY_FPS_HUD 0, 1, 2: perf-overlay.cpp); "Everything" did the same as level 2.
+        public string[] OverlayLabels => new[] { Loc.T("UI.OverlayOff"), Loc.T("UI.OverlayFps"), Loc.T("UI.OverlayCompact") };
 
         public int OverlayIndex
         {
