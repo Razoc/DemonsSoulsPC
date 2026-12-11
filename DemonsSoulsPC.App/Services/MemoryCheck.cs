@@ -164,11 +164,15 @@ namespace DemonsSoulsPC.App.Services
         // programs open) and grows only as programs ask, a little at a time: one 13.5 GiB request finds no room and the
         // engine stops at once with code 321 (issue #23: 32 GB of RAM, closed after 3 s). Asked for in 256 MiB steps,
         // the same memory makes Windows grow the file; given back, it leaves the room to the engine (the file keeps its
-        // size until the next restart). Only with a managed paging file, only when short, at most 30 s. At the limit,
-        // 1 GiB is given back at once (other programs keep room to work) and the limit watched for 3 s: when it does
-        // not move, everything is given back and the engine starts as before. Returns a line for the logs.
-        public static string GrowPagingFileForEngine()
+        // size while the memory is held). Windows shrinks the file again within a minute of the memory being given back,
+        // before the engine asks (seen: 13.9 GB, then 10.9 GB a minute later, and the engine stopped): the memory is
+        // held in "hold" until the engine's process is there (ReleaseWhenEngineStarts), then given back at once.
+        // Only with a managed paging file, only when short, at most 30 s. At the limit, 1 GiB is given back at once
+        // (other programs keep room to work) and the limit watched for 3 s: when it does not move, everything is given
+        // back and the engine starts as before. Returns a line for the logs.
+        public static string GrowPagingFileForEngine(out IDisposable? hold)
         {
+            hold = null;
             const ulong Step = 256UL << 20, Margin = 2UL << 30, MaxHeld = 32UL << 30;
             var status = new MemoryStatusEx { Length = (uint)Marshal.SizeOf(typeof(MemoryStatusEx)) };
             if (!GlobalMemoryStatusEx(ref status)) return "fichier d'échange : état inconnu";
@@ -179,6 +183,7 @@ namespace DemonsSoulsPC.App.Services
             var held = new List<IntPtr>();
             var steps = new List<string>();
             ulong heldBytes = 0;
+            bool keep = false;
             int failures = 0;
             var clock = Stopwatch.StartNew();
             try
@@ -212,16 +217,55 @@ namespace DemonsSoulsPC.App.Services
                     steps.Add($"{Gb(status.TotalPageFile)}");
                     if (!grew || failures > 20) break;
                 }
+                GlobalMemoryStatusEx(ref status);
+                keep = held.Count > 0 && status.AvailPageFile + heldBytes >= EngineCommit;
             }
             finally
             {
-                foreach (var block in held) VirtualFree(block, UIntPtr.Zero, 0x8000); // MEM_RELEASE
+                if (keep) hold = new CommitHold(held);
+                else foreach (var block in held) VirtualFree(block, UIntPtr.Zero, 0x8000); // MEM_RELEASE
             }
-            GlobalMemoryStatusEx(ref status);
-            return $"fichier d'échange : {Gb(availBefore)} -> {Gb(status.AvailPageFile)} Go engageables (limite {Gb(limitBefore)} -> " +
-                   $"{Gb(status.TotalPageFile)} Go, {clock.ElapsedMilliseconds / 1000.0:0.0} s, {failures} refus" +
+            return $"fichier d'échange : {Gb(availBefore)} -> {Gb(status.AvailPageFile + heldBytes)} Go engageables une fois rendus " +
+                   $"les {Gb(heldBytes)} Go gardés jusqu'au démarrage du moteur (limite {Gb(limitBefore)} -> {Gb(status.TotalPageFile)} Go, " +
+                   $"{clock.ElapsedMilliseconds / 1000.0:0.0} s, {failures} refus" +
                    (steps.Count > 0 ? ", limite après chaque refus : " + string.Join(" / ", steps) : "") + ")" +
-                   (status.AvailPageFile < EngineCommit ? " : toujours trop peu pour le moteur" : "");
+                   (keep ? "" : " : toujours trop peu pour le moteur, rien gardé");
+        }
+
+        // The memory held for the engine: given back once (Dispose), from any thread.
+        private sealed class CommitHold : IDisposable
+        {
+            private List<IntPtr>? _blocks;
+            public CommitHold(List<IntPtr> blocks) { _blocks = blocks; }
+            public void Dispose()
+            {
+                var blocks = System.Threading.Interlocked.Exchange(ref _blocks, null);
+                if (blocks != null) foreach (var block in blocks) VirtualFree(block, UIntPtr.Zero, 0x8000);
+            }
+        }
+
+        // Gives the held memory back as soon as an engine process started after "since" is there (it asks for its
+        // memory within a second of starting), when the script has ended, or after 3 minutes at most.
+        public static void ReleaseWhenEngineStarts(IDisposable? hold, Process script, DateTime since)
+        {
+            if (hold == null) return;
+            try
+            {
+                var clock = Stopwatch.StartNew();
+                while (clock.ElapsedMilliseconds < 180000 && !script.HasExited)
+                {
+                    bool started = false;
+                    foreach (var p in Process.GetProcessesByName("kyty_emulator"))
+                    {
+                        try { started |= p.StartTime >= since; } catch { }
+                        finally { p.Dispose(); }
+                    }
+                    if (started) break;
+                    System.Threading.Thread.Sleep(25);
+                }
+            }
+            catch { }
+            finally { hold.Dispose(); }
         }
 
         private static bool PagingFileManaged()

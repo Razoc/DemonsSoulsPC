@@ -210,8 +210,17 @@ namespace DemonsSoulsPC.App.Services
             var memory = MemoryCheck.RemoveMemorySavings(Engine);
             memory += "\r\n" + EngineTitle.Apply(Engine); // the window's title: "Demon's Souls PC"
             try { memory += "\r\n" + await Task.Run(MemoryCheck.FreeUpForEngine); } catch { }
-            try { memory += "\r\n" + await Task.Run(MemoryCheck.GrowPagingFileForEngine); } catch { }
+            // (The commit left is described before the paging file is grown: while the launcher holds memory for the
+            // engine, it would read as nearly none.)
             try { memory += "\r\n" + MemoryCheck.DescribeCommit(); } catch { }
+            IDisposable? hold = null;
+            try
+            {
+                var grown = await Task.Run(() => { var line = MemoryCheck.GrowPagingFileForEngine(out var h); return (line, h); });
+                memory += "\r\n" + grown.line;
+                hold = grown.h;
+            }
+            catch { }
             LastEngineError = null;
             LastEngineAdvice = null;
             try
@@ -230,7 +239,10 @@ namespace DemonsSoulsPC.App.Services
             using var process = new Process { StartInfo = psi };
             process.OutputDataReceived += (sender, e) => { if (e.Data != null) { lock (outLog) outLog.WriteLine(e.Data); report.Output(e.Data); } };
             process.ErrorDataReceived += (sender, e) => { if (e.Data != null) { lock (outLog) outLog.WriteLine(e.Data); report.Output(e.Data); } };
-            process.Start();
+            var started = DateTime.Now;
+            try { process.Start(); }
+            catch { hold?.Dispose(); throw; }
+            _ = Task.Run(() => MemoryCheck.ReleaseWhenEngineStarts(hold, process, started));
             process.BeginOutputReadLine();
             process.BeginErrorReadLine();
             _ = Task.Run(() => SetEnginePriority(process, priority));
