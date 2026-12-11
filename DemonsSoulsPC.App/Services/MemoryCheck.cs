@@ -153,6 +153,89 @@ namespace DemonsSoulsPC.App.Services
 
         private const ulong EngineCommit = 13824UL << 20;
 
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern IntPtr VirtualAlloc(IntPtr address, UIntPtr size, uint type, uint protect);
+
+        [DllImport("kernel32.dll", SetLastError = true)]
+        private static extern bool VirtualFree(IntPtr address, UIntPtr size, uint type);
+
+        // The engine asks for its 13.5 GiB in one CreateFileMapping (SEC_COMMIT, memoryAddressSpace.inc). A paging file
+        // Windows manages starts small after each restart (9.5 GB on a 32 GB PC, 13.2 GB of commit left with a few
+        // programs open) and grows only as programs ask, a little at a time: one 13.5 GiB request finds no room and the
+        // engine stops at once with code 321 (issue #23: 32 GB of RAM, closed after 3 s). Asked for in 256 MiB steps,
+        // the same memory makes Windows grow the file; given back, it leaves the room to the engine (the file keeps its
+        // size until the next restart). Only with a managed paging file, only when short, at most 30 s. At the limit,
+        // 1 GiB is given back at once (other programs keep room to work) and the limit watched for 3 s: when it does
+        // not move, everything is given back and the engine starts as before. Returns a line for the logs.
+        public static string GrowPagingFileForEngine()
+        {
+            const ulong Step = 256UL << 20, Margin = 2UL << 30, MaxHeld = 32UL << 30;
+            var status = new MemoryStatusEx { Length = (uint)Marshal.SizeOf(typeof(MemoryStatusEx)) };
+            if (!GlobalMemoryStatusEx(ref status)) return "fichier d'échange : état inconnu";
+            ulong need = EngineCommit + Margin, limitBefore = status.TotalPageFile, availBefore = status.AvailPageFile;
+            if (availBefore >= need) return $"fichier d'échange : assez de place ({Gb(availBefore)} Go engageables)";
+            if (!PagingFileManaged()) return $"fichier d'échange : {Gb(availBefore)} Go engageables, taille fixée à la main : non agrandi";
+
+            var held = new List<IntPtr>();
+            var steps = new List<string>();
+            ulong heldBytes = 0;
+            int failures = 0;
+            var clock = Stopwatch.StartNew();
+            try
+            {
+                // What the engine will find once everything held here is given back: the free commit plus what is held.
+                while (status.AvailPageFile + heldBytes < need && heldBytes < MaxHeld && clock.ElapsedMilliseconds < 30000)
+                {
+                    var block = VirtualAlloc(IntPtr.Zero, new UIntPtr(Step), 0x1000 | 0x2000, 0x04); // MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE
+                    if (block != IntPtr.Zero)
+                    {
+                        held.Add(block);
+                        heldBytes += Step;
+                        if (!GlobalMemoryStatusEx(ref status)) break;
+                        continue;
+                    }
+                    // The limit is reached. Room given back to the other programs, then wait for Windows to grow the file.
+                    failures++;
+                    for (int i = 0; i < 4 && held.Count > 0; i++)
+                    {
+                        VirtualFree(held[held.Count - 1], UIntPtr.Zero, 0x8000);
+                        held.RemoveAt(held.Count - 1);
+                        heldBytes -= Step;
+                    }
+                    var limit = status.TotalPageFile;
+                    bool grew = false;
+                    for (int i = 0; i < 12 && !grew; i++)
+                    {
+                        System.Threading.Thread.Sleep(250);
+                        if (GlobalMemoryStatusEx(ref status)) grew = status.TotalPageFile > limit;
+                    }
+                    steps.Add($"{Gb(status.TotalPageFile)}");
+                    if (!grew || failures > 20) break;
+                }
+            }
+            finally
+            {
+                foreach (var block in held) VirtualFree(block, UIntPtr.Zero, 0x8000); // MEM_RELEASE
+            }
+            GlobalMemoryStatusEx(ref status);
+            return $"fichier d'échange : {Gb(availBefore)} -> {Gb(status.AvailPageFile)} Go engageables (limite {Gb(limitBefore)} -> " +
+                   $"{Gb(status.TotalPageFile)} Go, {clock.ElapsedMilliseconds / 1000.0:0.0} s, {failures} refus" +
+                   (steps.Count > 0 ? ", limite après chaque refus : " + string.Join(" / ", steps) : "") + ")" +
+                   (status.AvailPageFile < EngineCommit ? " : toujours trop peu pour le moteur" : "");
+        }
+
+        private static bool PagingFileManaged()
+        {
+            try
+            {
+                using var searcher = new System.Management.ManagementObjectSearcher("SELECT AutomaticManagedPagefile FROM Win32_ComputerSystem");
+                foreach (System.Management.ManagementObject o in searcher.Get())
+                    using (o) if (o["AutomaticManagedPagefile"] is bool managed) return managed;
+            }
+            catch { }
+            return false;
+        }
+
         // One line for the session report: free RAM at launch and the programs holding the most.
         public static string Describe()
         {

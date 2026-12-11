@@ -210,6 +210,7 @@ namespace DemonsSoulsPC.App.Services
             var memory = MemoryCheck.RemoveMemorySavings(Engine);
             memory += "\r\n" + EngineTitle.Apply(Engine); // the window's title: "Demon's Souls PC"
             try { memory += "\r\n" + await Task.Run(MemoryCheck.FreeUpForEngine); } catch { }
+            try { memory += "\r\n" + await Task.Run(MemoryCheck.GrowPagingFileForEngine); } catch { }
             try { memory += "\r\n" + MemoryCheck.DescribeCommit(); } catch { }
             LastEngineError = null;
             LastEngineAdvice = null;
