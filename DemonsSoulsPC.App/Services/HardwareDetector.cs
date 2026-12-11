@@ -259,8 +259,9 @@ namespace DemonsSoulsPC.App.Services
             }
             else if (gpu.Vendor == "Intel")
             {
-                // Arc is a discrete card; UHD, HD, Iris and Iris Xe are the processor's graphics.
-                gpu.IsDiscrete = n.Contains("arc");
+                // Arc cards have a model letter: Arc A380 / A770 / B580 / Pro A40. "Arc Graphics" (Core Ultra) and Arc
+                // 130V / 140V / 140T are the processor's graphics, as UHD, HD, Iris and Iris Xe are.
+                gpu.IsDiscrete = Regex.IsMatch(n, @"\barc(\(tm\))?\s+(pro\s+)?[ab]\d{2,3}\b");
                 gpu.IsIntegrated = !gpu.IsDiscrete;
             }
             else if (gpu.Vendor == "AMD")
@@ -278,10 +279,20 @@ namespace DemonsSoulsPC.App.Services
         private static void ApplyFeatureSupport(GpuAdapter gpu)
         {
             // NVIDIA RTX 20 series and newer: DLSS and Reflex
-            var match = Regex.Match(gpu.Name, @"RTX\s*(\d{1,2})\d{2}", RegexOptions.IgnoreCase);
-            if (match.Success && int.TryParse(match.Groups[1].Value, out var series))
+            // Workstation cards: their number is not a series. Quadro RTX 4000-8000 are Turing (as the 20 series),
+            // RTX A2000-A6000 Ampere (30), "RTX 4000 Ada Generation" Ada (40), "RTX PRO 6000 Blackwell" Blackwell (50).
+            var name = gpu.Name.ToLowerInvariant();
+            if (name.Contains("blackwell")) gpu.RtxSeries = 50;
+            else if (name.Contains(" ada")) gpu.RtxSeries = 40;
+            else if (Regex.IsMatch(name, @"rtx\s+a\d{3,4}")) gpu.RtxSeries = 30;
+            else if (name.Contains("quadro rtx")) gpu.RtxSeries = 20;
+            else
             {
-                gpu.RtxSeries = series;
+                var match = Regex.Match(gpu.Name, @"RTX\s*(\d{1,2})\d{2}", RegexOptions.IgnoreCase);
+                if (match.Success && int.TryParse(match.Groups[1].Value, out var series))
+                {
+                    gpu.RtxSeries = series;
+                }
             }
 
             if (gpu.RtxSeries >= 20)
