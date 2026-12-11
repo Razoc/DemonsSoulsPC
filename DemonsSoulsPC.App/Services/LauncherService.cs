@@ -350,8 +350,10 @@ namespace DemonsSoulsPC.App.Services
             // Performance overlay (F8 in the game switches it): 1 frame rate, 2 detailed.
             if (settings.Overlay >= 1) sets.Add($"KYTY_FPS_HUD={Math.Min(settings.Overlay, 2)}");
 
-            // Vibration strength (Controller page): the engine's KYTY_PAD_RUMBLE_GAIN, 1.0 by default ("Pad rumble: ...
-            // KYTY_PAD_RUMBLE_GAIN 1.0" in its log). Since the 0.2 engine the setting reached nothing.
+            // Vibration strength (Controller page): the engine's KYTY_PAD_RUMBLE_GAIN (controller.cpp, commit 65433d2e:
+            // linear, 0-16, 1 by default, 0 = off), for the pads without DualSense haptics (Xbox, DualShock 4...): a
+            // DualSense with haptics takes the game's vibration through KYTY_DUALSENSE_* instead. Since the 0.2 engine
+            // the setting reached nothing.
             var rumble = settings.EffectiveRumblePercent;
             if (rumble != 100)
                 sets.Add("KYTY_PAD_RUMBLE_GAIN=" + (rumble / 100.0).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture));

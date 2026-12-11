@@ -24,6 +24,7 @@ namespace DemonsSoulsPC.App.Services
         public SettingsManager(string rootDirectory)
         {
             _settingsPath = Path.Combine(rootDirectory, "Build", "dspc-settings.json");
+            try { _settingsPath = Path.GetFullPath(_settingsPath); } catch { }
         }
 
         public AppSettings Load()
@@ -72,12 +73,25 @@ namespace DemonsSoulsPC.App.Services
                 Directory.CreateDirectory(directory);
             }
 
-            // Written beside, then swapped in: a crash or a full disk mid-write leaves the old file whole.
-            var json = Json.Serialize(settings);
-            var temp = _settingsPath + ".tmp";
-            File.WriteAllText(temp, json);
-            if (File.Exists(_settingsPath)) File.Replace(temp, _settingsPath, null);
-            else File.Move(temp, _settingsPath);
+            // Written beside, then swapped in: a crash or a full disk mid-write leaves the old file whole. Locked: the
+            // update check saves from a background thread while the window may save too, and both use the same .tmp.
+            lock (CacheLock)
+            {
+                var json = Json.Serialize(settings);
+                var temp = _settingsPath + ".tmp";
+                try
+                {
+                    File.WriteAllText(temp, json);
+                    if (File.Exists(_settingsPath)) File.Replace(temp, _settingsPath, null);
+                    else File.Move(temp, _settingsPath);
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is PlatformNotSupportedException)
+                {
+                    // A volume without File.Replace, or a read-only file: the plain write of before.
+                    try { File.Delete(temp); } catch { }
+                    File.WriteAllText(_settingsPath, json);
+                }
+            }
         }
 
         public string GetSettingsPath() => _settingsPath;
