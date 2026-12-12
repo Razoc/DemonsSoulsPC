@@ -154,7 +154,7 @@ namespace DemonsSoulsPC.App.Services
             s.AppendLine();
             s.AppendLine("[Réglages]");
             if (_settings != null)
-                s.AppendLine($"Taille {_settings.Size}, FPS {_settings.Fps} (0=30, 1=60, 2=120), graphismes {_settings.Lighting} (0=standard), VSync {_settings.VSync}, plein écran {_settings.Fullscreen}, overlay {_settings.Overlay}, clavier-souris {_settings.KeyboardMouse}, flou {_settings.MotionBlur}, vignette {_settings.Vignette}, test réseau sauté {_settings.SkipNetworkCheck}, logo passé {_settings.SkipIntro}, langue {_settings.Language}, priorité {_settings.Priority}");
+                s.AppendLine($"Taille {_settings.Size}, FPS {_settings.Fps} (0=30, 1=60, 2=120), graphismes {_settings.Lighting} (0=standard), VSync {_settings.VSync}, plein écran {_settings.Fullscreen}, overlay {_settings.Overlay}, clavier-souris {_settings.KeyboardMouse}, flou {_settings.MotionBlur}, vignette {_settings.Vignette}, test réseau sauté {_settings.SkipNetworkCheck}, logo passé {_settings.SkipIntro}, préchauffe complète {_settings.FullPipelineWarmup}, langue {_settings.Language}, priorité {_settings.Priority}");
             s.AppendLine("Commande : " + _command);
             s.AppendLine();
             s.AppendLine("[Shaders]");

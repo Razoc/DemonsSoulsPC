@@ -129,6 +129,16 @@
                 </Grid>
             </Border>
 
+            <Border Style="{StaticResource SettingRowStyle}" ToolTip="{svc:Tr 'UI.WarmupTip'}">
+                <Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{svc:Tr 'UI.Warmup'}" Style="{StaticResource SettingLabelStyle}"/>
+                        <TextBlock Style="{StaticResource Info}"/>
+                    </StackPanel>
+                    <CheckBox IsChecked="{Binding FullPipelineWarmup}" Style="{StaticResource ToggleSwitchStyle}"/>
+                </Grid>
+            </Border>
+
             <Border Style="{StaticResource SettingRowStyle}" ToolTip="{svc:Tr 'UI.DrawPrepTip'}">
                 <Grid>
                     <StackPanel Orientation="Horizontal">

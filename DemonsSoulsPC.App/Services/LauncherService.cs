@@ -370,6 +370,13 @@ namespace DemonsSoulsPC.App.Services
             // (held 4 s in the test; a short press does nothing).
             if (settings.SkipIntro) sets.Add("KYTY_SKIP_LOGOS=1");
 
+            // Pipeline warm-up: by default the engine prepares compute pipelines "up to 393 MiB of video memory"
+            // (its log) and makes the others when first used, in the middle of play. With 1536 MiB it prepares
+            // about 1 060 of the 1 320 recipes instead of 600-720 (RTX 4060 Laptop 8 GB, 1080p DLSS Quality,
+            // Boletaria 1-1, four starts at 393 MiB, three at 1536): slow frames after the level loads 18/8/12/11 -> 5/5/6,
+            // compile= time in them 948/434/609/481 ms -> 483/136/206 ms; same frame rate, time to title 155-188 s either way.
+            if (settings.FullPipelineWarmup) sets.Add("KYTY_PIPELINE_WARMUP_VIDEO_MIB=1536");
+
             // Performance overlay (F8 in the game switches it): 1 frame rate, 2 detailed.
             if (settings.Overlay >= 1) sets.Add($"KYTY_FPS_HUD={Math.Min(settings.Overlay, 2)}");
 

@@ -105,6 +105,20 @@ namespace DemonsSoulsPC.App.ViewModels
             }
         }
 
+        public bool FullPipelineWarmup
+        {
+            get => _mainViewModel.Settings.FullPipelineWarmup;
+            set
+            {
+                if (!Equals(_mainViewModel.Settings.FullPipelineWarmup, value))
+                {
+                    _mainViewModel.Settings.FullPipelineWarmup = value;
+                    OnPropertyChanged();
+                    _mainViewModel.OnPropertyChanged(nameof(MainWindowViewModel.Settings));
+                }
+            }
+        }
+
         public bool DrawPrepTuning
         {
             get => _mainViewModel.Settings.DrawPrepTuning;

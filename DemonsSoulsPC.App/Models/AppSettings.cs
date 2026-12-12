@@ -123,6 +123,11 @@ namespace DemonsSoulsPC.App.Models
         [JsonPropertyName("drawPrepTuning")]
         public bool DrawPrepTuning { get; set; } = false;
 
+        // Advanced: the engine prepares every pipeline it has a recipe for at start-up, not only those up to its
+        // default video-memory budget (KYTY_PIPELINE_WARMUP_VIDEO_MIB, 393 MiB by default).
+        [JsonPropertyName("fullPipelineWarmup")]
+        public bool FullPipelineWarmup { get; set; } = false;
+
         [JsonPropertyName("priority")]
         public string Priority { get; set; } = "abovenormal";
 
