@@ -367,7 +367,7 @@ namespace DemonsSoulsPC.App.Services
             // Skip the PlayStation Studios logo: the engine's KYTY_SKIP_LOGOS adds the game convar
             // cp11_debug_skipSplashScreens=true (the engine log shows "+cp11_debug_skipSplashScreens=true").
             // About 10 s saved. The opening movie that follows (about 2 minutes) still plays: holding Cross skips it
-            // (held 4 s in the test; a short press does nothing).
+            // (1 s was enough with the keyboard's E; a 150 ms press does nothing).
             if (settings.SkipIntro) sets.Add("KYTY_SKIP_LOGOS=1");
 
             // Pipeline warm-up: by default the engine prepares compute pipelines "up to 393 MiB of video memory"

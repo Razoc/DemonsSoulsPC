@@ -87,7 +87,10 @@
 
             <Border Style="{StaticResource SettingRowStyle}" ToolTip="{Binding SkipIntroNote}">
                 <Grid>
-                    <TextBlock Text="{svc:Tr 'UI.SkipIntro'}" Style="{StaticResource SettingLabelStyle}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{svc:Tr 'UI.SkipIntro'}" Style="{StaticResource SettingLabelStyle}"/>
+                        <TextBlock Style="{StaticResource Info}"/>
+                    </StackPanel>
                     <CheckBox IsChecked="{Binding SkipIntro}" Style="{StaticResource ToggleSwitchStyle}"/>
                 </Grid>
             </Border>
