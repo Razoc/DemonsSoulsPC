@@ -28,6 +28,9 @@
     "3221226505": "Demon's Souls PC stopped because of a crash. Please send a report from the launcher: it includes Logs/dspc-summary.log, which tells us your PC, settings and what went wrong.",
     "-1073741515": "A file the game needs is missing (a DLL). Reinstall Demon's Souls PC from the launcher.",
     "3221225781": "A file the game needs is missing (a DLL). Reinstall Demon's Souls PC from the launcher.",
+    "321": "The game engine stopped on an error. The end of Logs/dspc-summary.log (\"[En bref]\") gives the error and what to do; the most common are a paging file too small for the memory the game reserves at start, and a graphics card the engine does not support (GeForce GTX 900/10). Please send a report from the launcher if it is something else.",
+    "-1073741571": "Demon's Souls PC stopped because of a crash (stack overflow). Please send a report from the launcher: it includes Logs/dspc-summary.log, which tells us your PC, settings and what went wrong.",
+    "3221225725": "Demon's Souls PC stopped because of a crash (stack overflow). Please send a report from the launcher: it includes Logs/dspc-summary.log, which tells us your PC, settings and what went wrong.",
     "2": "Demon's Souls PC could not start the game. Please send a report from the launcher: Logs/dspc-error.log says why."
   },
   "config": [
@@ -99,9 +102,20 @@
         { "label": "1920 x 1080", "set": { "size": "2" } },
         { "label": "2560 x 1440", "set": { "size": "3" } },
         { "label": "2560 x 1080 (21:9)", "set": { "size": "4" } },
-        { "label": "3440 x 1440 (21:9)", "set": { "size": "5" } }
+        { "label": "3440 x 1440 (21:9)", "set": { "size": "5" } },
+        { "label": "3840 x 1080 (32:9)", "set": { "size": "6" } },
+        { "label": "5120 x 1440 (32:9)", "set": { "size": "7" } }
       ],
       "defaults": { "size": "2" }
+    },
+    {
+      "id": "keyboard", "label": "Keyboard and mouse", "group": "Controls",
+      "help": "Play with keyboard and mouse (a controller still works): W A S D to move (Z Q S D on an AZERTY keyboard), F7 to turn the camera with the mouse (F7 again to release it), left / right click to attack, E to interact, Space to dodge, Escape for the menu.",
+      "choices": [
+        { "label": "Off", "set": { "keyboardmouse": "false" } },
+        { "label": "On", "set": { "keyboardmouse": "true" } }
+      ],
+      "defaults": { "keyboardmouse": "false" }
     },
     {
       "id": "overlay", "label": "Performance overlay", "group": "Display",
@@ -112,6 +126,33 @@
         { "label": "Detailed", "set": { "overlay": "2" } }
       ],
       "defaults": { "overlay": "0" }
+    },
+    {
+      "id": "motionblur", "label": "Motion blur", "group": "Picture",
+      "help": "The game's blur when the camera turns fast. Off, the picture stays sharp in motion.",
+      "choices": [
+        { "label": "On", "set": { "motionblur": "true" } },
+        { "label": "Off", "set": { "motionblur": "false" } }
+      ],
+      "defaults": { "motionblur": "true" }
+    },
+    {
+      "id": "vignette", "label": "Vignette", "group": "Picture",
+      "help": "The darkening of the picture's edges. Off, the edges are as bright as the centre.",
+      "choices": [
+        { "label": "On", "set": { "vignette": "true" } },
+        { "label": "Off", "set": { "vignette": "false" } }
+      ],
+      "defaults": { "vignette": "true" }
+    },
+    {
+      "id": "netcheck", "label": "Network check", "group": "Controls",
+      "help": "On a PC the game never reaches its servers. Skipped, Continue loads the game without \"Unable to connect to the server\" and \"Continue offline\".",
+      "choices": [
+        { "label": "Skipped", "set": { "skipnetcheck": "true" } },
+        { "label": "As on the PS5", "set": { "skipnetcheck": "false" } }
+      ],
+      "defaults": { "skipnetcheck": "true" }
     }
   ],
   "actions": [

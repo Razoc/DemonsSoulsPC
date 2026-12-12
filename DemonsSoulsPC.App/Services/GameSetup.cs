@@ -151,7 +151,9 @@ namespace DemonsSoulsPC.App.Services
 
         // 0.1.x kept the saves in Build\RunHybrid\_sd (SAVEDATA0PlayerProfile0\USR-DATA...); the engine reads the same
         // folders from _SaveData\<title>. Copied once, never over a save the engine already has; the old folder
-        // is kept as Build\saves-0.1 (a backup).
+        // is kept as Build\saves-0.1 (a backup) before RemoveOldBuild deletes it. A player who went back to 0.1.x
+        // after a first migration has newer saves there: they get their own backup, saves-0.1-<date>, instead of
+        // being skipped and then deleted with RunHybrid.
         private void MigrateSaves(string titleId, Action<string> log)
         {
             var old = Path.Combine(_root, "Build", "RunHybrid", "_sd");
@@ -166,18 +168,22 @@ namespace DemonsSoulsPC.App.Services
                 log($"save {Path.GetFileName(slot)}: copied from 0.1.x");
             }
             var backup = Path.Combine(_root, "Build", "saves-0.1");
-            if (!Directory.Exists(backup))
-            {
-                CopyDirectory(old, backup);
-                log($"0.1.x saves backed up in {backup}");
-            }
+            if (Directory.Exists(backup))
+                backup += "-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
+            CopyDirectory(old, backup);
+            log($"0.1.x saves backed up in {backup}");
         }
 
         // The 0.1.x game build (converted game, AnyPS5 libraries, relinker): about 200 MB plus its shader caches.
         private void RemoveOldBuild(Action<string> log)
         {
             // licenses: the 0.1.x runtime's (NVIDIA, AMD, fonts); the engine's are in Build\Engine\LICENSE(S).
-            foreach (var dir in new[] { Path.Combine(_root, "Build", "RunHybrid"), Path.Combine(_root, "tools"), Path.Combine(_root, "licenses") })
+            // "tools" and "licenses" are common names: removed only beside the 0.1.x relinker, so a folder of the
+            // player's own (an install made in a non-empty folder) is left alone.
+            var was01 = File.Exists(Path.Combine(_root, "tools", "relinker.exe"));
+            foreach (var dir in was01
+                ? new[] { Path.Combine(_root, "Build", "RunHybrid"), Path.Combine(_root, "tools"), Path.Combine(_root, "licenses") }
+                : new[] { Path.Combine(_root, "Build", "RunHybrid") })
             {
                 if (!Directory.Exists(dir)) continue;
                 try { DeleteTree(dir); log($"removed {dir}"); }
@@ -424,8 +430,24 @@ namespace DemonsSoulsPC.App.Services
             };
         }
 
-        public static string Quote(string a) =>
-            a.Length > 0 && a.IndexOfAny(new[] { ' ', '\t', '"', ';', '&', ',' }) < 0 ? a : "\"" + a.Replace("\"", "\\\"") + "\"";
+        // Windows command-line quoting (CommandLineToArgvW rules): backslashes are literal except before a quote, so
+        // those just before an inner quote or the closing quote are doubled. Without it, a folder typed with a final
+        // backslash (D:\PS5 Games\Demon's Souls\) ended in \" and swallowed every option after it.
+        public static string Quote(string a)
+        {
+            if (a.Length > 0 && a.IndexOfAny(new[] { ' ', '\t', '"', ';', '&', ',' }) < 0) return a;
+            var sb = new StringBuilder("\"");
+            var slashes = 0;
+            foreach (var c in a)
+            {
+                if (c == '\\') { slashes++; continue; }
+                if (c == '"') { sb.Append('\\', slashes * 2 + 1); sb.Append('"'); }
+                else { sb.Append('\\', slashes); sb.Append(c); }
+                slashes = 0;
+            }
+            sb.Append('\\', slashes * 2);
+            return sb.Append('"').ToString();
+        }
 
         // The script and what it started (the engine, the shader tool).
         public static void KillTree(Process process)

@@ -105,6 +105,20 @@ namespace DemonsSoulsPC.App.ViewModels
             }
         }
 
+        public bool FullPipelineWarmup
+        {
+            get => _mainViewModel.Settings.FullPipelineWarmup;
+            set
+            {
+                if (!Equals(_mainViewModel.Settings.FullPipelineWarmup, value))
+                {
+                    _mainViewModel.Settings.FullPipelineWarmup = value;
+                    OnPropertyChanged();
+                    _mainViewModel.OnPropertyChanged(nameof(MainWindowViewModel.Settings));
+                }
+            }
+        }
+
         public bool DrawPrepTuning
         {
             get => _mainViewModel.Settings.DrawPrepTuning;
@@ -208,6 +222,21 @@ namespace DemonsSoulsPC.App.ViewModels
             }
         }
 
+        // The game's network check (LauncherService.GameConvars).
+        public bool SkipNetworkCheck
+        {
+            get => _mainViewModel.Settings.SkipNetworkCheck;
+            set
+            {
+                if (_mainViewModel.Settings.SkipNetworkCheck != value)
+                {
+                    _mainViewModel.Settings.SkipNetworkCheck = value;
+                    OnPropertyChanged();
+                    _mainViewModel.OnPropertyChanged(nameof(MainWindowViewModel.Settings));
+                }
+            }
+        }
+
         public bool SkipIntro
         {
             get => _mainViewModel.Settings.SkipIntro;
@@ -247,7 +276,8 @@ namespace DemonsSoulsPC.App.ViewModels
         public string DualSenseWirelessHapticsNote => "Routes DualSense haptic feedback over Bluetooth HID. Requires a Bluetooth-connected DualSense; wired controllers use USB audio instead.";
 
         // Detailed overlay (moved from the Graphics page, which now has a plain FPS counter switch).
-        public string[] OverlayLabels => new[] { Loc.T("UI.OverlayOff"), Loc.T("UI.OverlayFps"), Loc.T("UI.OverlayCompact"), Loc.T("UI.OverlayFull") };
+        // The engine's three levels (KYTY_FPS_HUD 0, 1, 2: perf-overlay.cpp); "Everything" did the same as level 2.
+        public string[] OverlayLabels => new[] { Loc.T("UI.OverlayOff"), Loc.T("UI.OverlayFps"), Loc.T("UI.OverlayCompact") };
 
         public int OverlayIndex
         {
@@ -263,7 +293,7 @@ namespace DemonsSoulsPC.App.ViewModels
             }
         }
 
-        public string SkipIntroNote => Loc.T("Skips the opening PlayStation Studios and Team Asobi intro videos (-skipIntro).");
+        public string SkipIntroNote => Loc.T("UI.SkipIntroTip");
 
         public string ExperimentalWarning => "Experimental features may cause instability. Only enable if you understand the risks and are prepared to debug issues.";
     }

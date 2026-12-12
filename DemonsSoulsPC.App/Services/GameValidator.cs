@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using DemonsSoulsPC.App.Models;
 
@@ -87,12 +88,10 @@ namespace DemonsSoulsPC.App.Services
                     }
                 }
 
-                var dataPath = Path.Combine(gamePath, "data");
-                var archivePath = Path.Combine(gamePath, "app0.zar");
-                if (!Directory.Exists(dataPath) && !File.Exists(archivePath))
+                if (!HasGameData(gamePath))
                 {
                     gameInfo.IsValid = false;
-                    gameInfo.ValidationError = Loc.T("Neither a 'data' directory nor 'app0.zar' was found in the game dump.");
+                    gameInfo.ValidationError = Loc.T("The game data (levels, textures, sound...) was not found in this folder. Choose the whole game folder copied from the PS5 (app0), not a folder with only eboot.bin, sce_module and sce_sys.");
                     return gameInfo;
                 }
 
@@ -107,6 +106,28 @@ namespace DemonsSoulsPC.App.Services
                 return gameInfo;
             }
         }
+
+        // Issue #32: a real Demon's Souls dump (app0 copied from the PS5) has its game files directly at its root
+        // (characters, levels, textures, sound, ui...), not in a "data" folder. The old check only accepted
+        // "data" or "app0.zar", so it refused valid dumps.
+        // Must return true when the folder holds the game's data, false for a folder with only
+        // eboot.bin + sce_module + sce_sys (an incomplete copy).
+        internal static bool HasGameData(string gamePath)
+        {
+            // The layouts accepted until now stay accepted.
+            if (Directory.Exists(Path.Combine(gamePath, "data")) || File.Exists(Path.Combine(gamePath, "app0.zar")))
+                return true;
+
+            // Folders of the game's own data at the root of app0 (seen in 01.007, EU PPSA01341 and US PPSA01342).
+            // A few of them are enough:
+            // a stray extra folder (such as a "decrypted" copy of the executables) must not pass for game data.
+            int found = GameDataFolders.Count(name => Directory.Exists(Path.Combine(gamePath, name)));
+            return found >= MinGameDataFolders;
+        }
+
+        private static readonly string[] GameDataFolders =
+            { "levels", "textures", "sound", "ui", "coredata", "characters", "models", "materials" };
+        private const int MinGameDataFolders = 4;
 
         private static (string, string) SetupParam(string gamePath)
         {

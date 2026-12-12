@@ -31,6 +31,14 @@ namespace DemonsSoulsPC.App.Services
             ["Launching Demon’s Souls..."] = "Lancement de Demon’s Souls…",
             ["Game exited normally"] = "Le jeu s'est fermé normalement",
             ["Game exited with code {0}"] = "Le jeu s'est fermé avec le code {0}",
+            ["The game stopped on an engine error:"] = "Le jeu s'est arrêté sur une erreur du moteur :",
+            ["Details: Logs\\dspc-summary.log (attach it to a bug report)."] = "Détails : Logs\\dspc-summary.log (à joindre à un signalement de bug).",
+            ["Windows could not set aside the memory the game needs at start (about 14 GB of RAM and paging file together). Close other programs, and let Windows manage the paging file size: System > About > Advanced system settings > Performance > Advanced > Virtual memory > \"Automatically manage paging file size\", then restart the PC."] =
+                "Windows n'a pas pu réserver la mémoire dont le jeu a besoin au démarrage (environ 14 Go de RAM et de fichier d'échange ensemble). Ferme les autres programmes et laisse Windows gérer la taille du fichier d'échange : Système > Informations système > Paramètres avancés du système > Performances > Avancé > Mémoire virtuelle > « Gestion automatique du fichier d'échange pour les lecteurs », puis redémarre le PC.",
+            ["The graphics card stopped responding to the game. GeForce GTX 900 and 10 series cards are not supported by the engine: it needs a Vulkan feature (fragment shader barycentrics) that NVIDIA cards have from the GTX 16 and RTX 20 series on, and a driver update cannot add it."] =
+                "La carte graphique a cessé de répondre au jeu. Les GeForce GTX 900 et 10 ne sont pas prises en charge par le moteur : il lui faut une fonction Vulkan (fragment shader barycentrics) que les cartes NVIDIA ont à partir des GTX 16 et RTX 20, et qu'une mise à jour du pilote ne peut pas ajouter.",
+            ["The graphics card stopped responding to the game (device lost). Update the graphics driver, remove any GPU overclock, and send a report from the launcher if it happens again."] =
+                "La carte graphique a cessé de répondre au jeu (device lost). Mets à jour le pilote graphique, retire tout overclocking de la carte, et envoie un rapport depuis le lanceur si ça recommence.",
             ["Applied best settings for this PC"] = "Meilleurs réglages appliqués pour ce PC",
             ["Please complete the setup first."] = "Termine d'abord la configuration.",
             ["Converting the game for this processor..."] = "Conversion du jeu pour ce processeur…",
@@ -76,7 +84,8 @@ namespace DemonsSoulsPC.App.Services
             ["Selected folder does not exist."] = "Le dossier choisi n'existe pas.",
             ["eboot.bin not found in the selected folder. Please select the game dump root folder (containing eboot.bin)."] =
                 "eboot.bin introuvable dans ce dossier. Choisis le dossier racine du dump (celui qui contient eboot.bin).",
-            ["Neither a 'data' directory nor 'app0.zar' was found in the game dump."] = "Ni dossier « data » ni « app0.zar » dans ce dump.",
+            ["The game data (levels, textures, sound...) was not found in this folder. Choose the whole game folder copied from the PS5 (app0), not a folder with only eboot.bin, sce_module and sce_sys."] =
+                "Les données du jeu (levels, textures, sound…) sont introuvables dans ce dossier. Choisis le dossier complet du jeu copié depuis la PS5 (app0), pas un dossier qui ne contient que eboot.bin, sce_module et sce_sys.",
             [" (not tested; features this version does not support turn themselves off)"] = " (non testée ; les fonctions non gérées par cette version se désactivent toutes seules)",
 
             // Game setup progress

@@ -48,8 +48,8 @@ namespace DemonsSoulsPC.App.ViewModels
         }
 
         // Resolution
-        // Indices 0..3 = 16:9, indices 4..5 = 21:9 ultrawide (#58)
-        public string[] ResolutionLabels => new[] { "1280 x 720", "1600 x 900", "1920 x 1080", "2560 x 1440", "2560 x 1080 (21:9)", "3440 x 1440 (21:9)" };
+        // Indices 0..3 = 16:9, indices 4..5 = 21:9 ultrawide (#58), indices 6..7 = 32:9 super ultrawide (#34)
+        public string[] ResolutionLabels => new[] { "1280 x 720", "1600 x 900", "1920 x 1080", "2560 x 1440", "2560 x 1080 (21:9)", "3440 x 1440 (21:9)", "3840 x 1080 (32:9)", "5120 x 1440 (32:9)" };
 
         public int ResolutionIndex
         {
@@ -170,7 +170,7 @@ namespace DemonsSoulsPC.App.ViewModels
                     }
                     else if (!value && _mainViewModel.Settings.Size >= 4)
                     {
-                        _mainViewModel.Settings.Size = _mainViewModel.Settings.Size == 5 ? 3 : 2;
+                        _mainViewModel.Settings.Size = _mainViewModel.Settings.Size == 5 || _mainViewModel.Settings.Size == 7 ? 3 : 2;
                     }
                     OnPropertyChanged();
                     OnPropertyChanged(nameof(ResolutionIndex));
@@ -338,6 +338,35 @@ namespace DemonsSoulsPC.App.ViewModels
             }
         }
 
+        // Demon's Souls' own image effects (LauncherService.GameConvars).
+        public bool MotionBlur
+        {
+            get => _mainViewModel.Settings.MotionBlur;
+            set
+            {
+                if (_mainViewModel.Settings.MotionBlur != value)
+                {
+                    _mainViewModel.Settings.MotionBlur = value;
+                    OnPropertyChanged();
+                    _mainViewModel.OnPropertyChanged(nameof(MainWindowViewModel.Settings));
+                }
+            }
+        }
+
+        public bool Vignette
+        {
+            get => _mainViewModel.Settings.Vignette;
+            set
+            {
+                if (_mainViewModel.Settings.Vignette != value)
+                {
+                    _mainViewModel.Settings.Vignette = value;
+                    OnPropertyChanged();
+                    _mainViewModel.OnPropertyChanged(nameof(MainWindowViewModel.Settings));
+                }
+            }
+        }
+
         // FPS counter (Demon’s Souls PC 0.2.1): a plain switch for the overlay's "FPS only" mode. Turning it on keeps a
         // more detailed overlay already chosen on the Advanced page.
         public bool FpsCounter
@@ -357,7 +386,8 @@ namespace DemonsSoulsPC.App.ViewModels
         }
 
         // Performance Overlay
-        public string[] OverlayLabels => new[] { Loc.T("UI.OverlayOff"), Loc.T("UI.OverlayFps"), Loc.T("UI.OverlayCompact"), Loc.T("UI.OverlayFull") };
+        // The engine's three levels (KYTY_FPS_HUD 0, 1, 2: perf-overlay.cpp); "Everything" did the same as level 2.
+        public string[] OverlayLabels => new[] { Loc.T("UI.OverlayOff"), Loc.T("UI.OverlayFps"), Loc.T("UI.OverlayCompact") };
 
         public int OverlayIndex
         {
