@@ -364,6 +364,12 @@ namespace DemonsSoulsPC.App.Services
             else if (settings.Upscale == 6)
                 args.AddRange(new[] { "-Upscaler", "fsr", "-OutputHeight", output.ToString() });
 
+            // Skip the PlayStation Studios logo: the engine's KYTY_SKIP_LOGOS adds the game convar
+            // cp11_debug_skipSplashScreens=true (the engine log shows "+cp11_debug_skipSplashScreens=true").
+            // About 10 s saved. The opening movie that follows (about 2 minutes) still plays: holding Cross skips it
+            // (held 4 s in the test; a short press does nothing).
+            if (settings.SkipIntro) sets.Add("KYTY_SKIP_LOGOS=1");
+
             // Performance overlay (F8 in the game switches it): 1 frame rate, 2 detailed.
             if (settings.Overlay >= 1) sets.Add($"KYTY_FPS_HUD={Math.Min(settings.Overlay, 2)}");
 

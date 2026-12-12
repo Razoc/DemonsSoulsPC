@@ -85,7 +85,7 @@
                 </Grid>
             </Border>
 
-            <Border Style="{StaticResource SettingRowStyle}" Visibility="Collapsed">
+            <Border Style="{StaticResource SettingRowStyle}" ToolTip="{Binding SkipIntroNote}">
                 <Grid>
                     <TextBlock Text="{svc:Tr 'UI.SkipIntro'}" Style="{StaticResource SettingLabelStyle}"/>
                     <CheckBox IsChecked="{Binding SkipIntro}" Style="{StaticResource ToggleSwitchStyle}"/>

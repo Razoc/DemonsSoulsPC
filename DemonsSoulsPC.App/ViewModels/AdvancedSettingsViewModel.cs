@@ -279,7 +279,7 @@ namespace DemonsSoulsPC.App.ViewModels
             }
         }
 
-        public string SkipIntroNote => Loc.T("Skips the opening PlayStation Studios and Team Asobi intro videos (-skipIntro).");
+        public string SkipIntroNote => Loc.T("UI.SkipIntroTip");
 
         public string ExperimentalWarning => "Experimental features may cause instability. Only enable if you understand the risks and are prepared to debug issues.";
     }
