@@ -92,6 +92,26 @@ namespace DemonsSoulsPC.App.Services
                     r.Add(Loc.T("Goal.QuietLow"));
                     break;
             }
+
+            // 0.2.8, lighter on small PCs, whatever the goal: a card of 6 GB or less gets "lowest" (smaller textures:
+            // the GTX 1060 6 GB / 1070 Ti reports closed with code 321, the device lost), 8 GB "low"; 16 GB of RAM "low".
+            int vram = pc.SelectedGpu?.VramMb ?? 0;
+            int vramGb = (vram + 512) / 1024;
+            if (vram > 0 && vram <= 6 * 1024 + 512 && plan.Lighting < 2)
+            {
+                plan.Lighting = 2;
+                r.Add(Loc.T("Goal.LowVram", vramGb, Loc.T("Goal.Lowest")));
+            }
+            else if (vram > 0 && vram <= 8 * 1024 + 512 && plan.Lighting < 1)
+            {
+                plan.Lighting = 1;
+                r.Add(Loc.T("Goal.LowVram", vramGb, Loc.T("Goal.Low")));
+            }
+            if (pc.RamGb > 0 && pc.RamGb <= 16 && plan.Lighting < 1)
+            {
+                plan.Lighting = 1;
+                r.Add(Loc.T("Goal.LowRam", pc.RamGb));
+            }
             return plan;
         }
 

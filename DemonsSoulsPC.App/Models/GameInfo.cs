@@ -27,6 +27,8 @@ namespace DemonsSoulsPC.App.Models
         public bool IsIntegrated { get; set; } = false;
         public bool IsPrimaryDisplay { get; set; } = false;
         public int RtxSeries { get; set; } = 0;
+        // Video memory in MiB (0.2.8; 0 when Windows does not say): HardwareInformation.qwMemorySize of the driver's key.
+        public int VramMb { get; set; } = 0;
         public bool SupportsDlss { get; set; } = false;
         public bool SupportsFrameGeneration { get; set; } = false;
         public bool SupportsReflex { get; set; } = false;

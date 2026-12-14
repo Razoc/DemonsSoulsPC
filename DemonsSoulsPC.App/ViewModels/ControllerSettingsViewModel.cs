@@ -36,6 +36,21 @@ namespace DemonsSoulsPC.App.ViewModels
             }
         }
 
+        // 0.2.8: keyboard and mouse (the engine's layout; F7 makes the mouse the camera).
+        public bool KeyboardMouse
+        {
+            get => _mainViewModel.Settings.KeyboardMouse;
+            set
+            {
+                if (_mainViewModel.Settings.KeyboardMouse != value)
+                {
+                    _mainViewModel.Settings.KeyboardMouse = value;
+                    OnPropertyChanged();
+                    _mainViewModel.OnPropertyChanged(nameof(MainWindowViewModel.Settings));
+                }
+            }
+        }
+
         public bool TriggerState
         {
             get => _mainViewModel.Settings.TriggerState;

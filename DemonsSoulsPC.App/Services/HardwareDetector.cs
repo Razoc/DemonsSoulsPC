@@ -188,7 +188,37 @@ namespace DemonsSoulsPC.App.Services
                 adapters.Add(gpu);
             }
 
+            try { ReadVideoMemory(adapters); } catch { }
             return adapters;
+        }
+
+        // Each card's video memory from its display driver key (Win32_VideoController's AdapterRAM stops at 4 GB):
+        // HKLM\SYSTEM\CurrentControlSet\Control\Class\{4d36e968-...}\00xx, HardwareInformation.qwMemorySize, matched by
+        // DriverDesc. Used to choose lighter graphics on cards of 8 GB or less (0.2.8).
+        private static void ReadVideoMemory(List<GpuAdapter> adapters)
+        {
+            using var display = Microsoft.Win32.Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}");
+            if (display == null) return;
+            foreach (var sub in display.GetSubKeyNames())
+            {
+                if (sub.Length != 4 || !char.IsDigit(sub[0])) continue;
+                try
+                {
+                    using var key = display.OpenSubKey(sub);
+                    var name = key?.GetValue("DriverDesc") as string;
+                    if (name == null) continue;
+                    long bytes = key!.GetValue("HardwareInformation.qwMemorySize") switch
+                    {
+                        long q => q,
+                        byte[] b when b.Length >= 8 => BitConverter.ToInt64(b, 0),
+                        byte[] b when b.Length >= 4 => BitConverter.ToUInt32(b, 0),
+                        _ => 0
+                    };
+                    var gpu = adapters.Find(g => SameAdapter(g.Name, name));
+                    if (gpu != null && bytes > 0 && gpu.VramMb == 0) gpu.VramMb = (int)(bytes >> 20);
+                }
+                catch { }
+            }
         }
 
         // Name of the adapter Windows uses for the desktop (the integrated one on most laptops).

@@ -32,14 +32,21 @@ namespace DemonsSoulsPC.App.Services
         private static byte[] Hex(string text) =>
             Enumerable.Range(0, text.Length / 2).Select(i => Convert.ToByte(text.Substring(i * 2, 2), 16)).ToArray();
 
-        // Applies the patch to Build\Engine\kyty_emulator.exe when it holds the original bytes. Returns a line for the
-        // logs; never throws (an engine in use or another build: left as it is).
+        // A PC with less RAM than this keeps the engine's memory savings (0.2.8): forced off, a 16 GB PC was told it had
+        // 16 GiB + 1 MiB ("16385 MiB of the PC's 15608", issue #24), held the engine's full caches and paged or closed.
+        public const ulong SavingsKeptBelow = 20UL << 30;
+
+        // Makes Build\Engine\kyty_emulator.exe hold the patch on a PC with 20 GB of RAM or more, the original bytes below
+        // (an engine patched by an earlier launcher is put back). Returns a line for the logs; never throws (an engine in
+        // use or another build: left as it is).
         public static string RemoveMemorySavings(string engineDir)
         {
             var exe = Path.Combine(engineDir, GameSetup.GameExe);
             try
             {
                 if (!File.Exists(exe)) return "économie de mémoire : moteur absent";
+                var status = new MemoryStatusEx { Length = (uint)Marshal.SizeOf(typeof(MemoryStatusEx)) };
+                bool keep = GlobalMemoryStatusEx(ref status) && status.TotalPhys < SavingsKeptBelow;
                 var time = File.GetLastWriteTimeUtc(exe);
                 var current = new byte[Original.Length];
                 using (var file = new FileStream(exe, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
@@ -48,15 +55,16 @@ namespace DemonsSoulsPC.App.Services
                     file.Position = PatchOffset;
                     if (file.Read(current, 0, current.Length) != current.Length) return "économie de mémoire : lecture impossible";
                 }
-                if (current.SequenceEqual(Patched)) return "économie de mémoire : supprimée (moteur déjà modifié)";
-                if (!current.SequenceEqual(Original)) return "économie de mémoire : autre moteur, laissé tel quel";
+                var wanted = keep ? Original : Patched;
+                if (current.SequenceEqual(wanted)) return keep ? "économie de mémoire : gardée (moins de 20 Go de RAM)" : "économie de mémoire : supprimée (moteur déjà modifié)";
+                if (!current.SequenceEqual(Original) && !current.SequenceEqual(Patched)) return "économie de mémoire : autre moteur, laissé tel quel";
                 using (var file = new FileStream(exe, FileMode.Open, FileAccess.Write, FileShare.Read))
                 {
                     file.Position = PatchOffset;
-                    file.Write(Patched, 0, Patched.Length);
+                    file.Write(wanted, 0, wanted.Length);
                 }
                 File.SetLastWriteTimeUtc(exe, time);
-                return "économie de mémoire : supprimée (moteur modifié)";
+                return keep ? "économie de mémoire : remise (moins de 20 Go de RAM)" : "économie de mémoire : supprimée (moteur modifié)";
             }
             catch (Exception ex)
             {
@@ -75,6 +83,36 @@ namespace DemonsSoulsPC.App.Services
         private static extern bool GlobalMemoryStatusEx(ref MemoryStatusEx status);
 
         private static string Gb(ulong bytes) => (bytes / (double)(1UL << 30)).ToString("0.0");
+
+        // RAM under 20 GB (0.2.8): the game is told 11 GiB instead of 12 (KYTY_DIRECT_MEMORY_MB, the engine's own
+        // switch): its texture streamer keeps less, about 1.2 GB less in Boletaria by the engine's measures.
+        public static bool LowRam()
+        {
+            var status = new MemoryStatusEx { Length = (uint)Marshal.SizeOf(typeof(MemoryStatusEx)) };
+            return GlobalMemoryStatusEx(ref status) && status.TotalPhys < SavingsKeptBelow;
+        }
+
+        // Before a start (0.2.8, issues #23/#24 "could not reserve 13824 MB for guest direct memory"): the engine commits
+        // 13.5 GiB at once and about 20 GB in play. With less memory left to commit and a page file Windows does not grow,
+        // the player is told and may open the setting instead of starting. True: start.
+        public static bool ConfirmVirtualMemory()
+        {
+            const ulong Needed = 20UL << 30;
+            try
+            {
+                var status = new MemoryStatusEx { Length = (uint)Marshal.SizeOf(typeof(MemoryStatusEx)) };
+                if (!GlobalMemoryStatusEx(ref status) || status.AvailPageFile >= Needed) return true;
+                using (var searcher = new System.Management.ManagementObjectSearcher("SELECT AutomaticManagedPagefile FROM Win32_ComputerSystem"))
+                    foreach (var pc in searcher.Get())
+                        if (pc["AutomaticManagedPagefile"] is bool automatic && automatic) return true; // Windows grows it
+                var answer = System.Windows.MessageBox.Show(Loc.T("Mem.LowCommit", Gb(status.AvailPageFile)), "Demon’s Souls PC",
+                    System.Windows.MessageBoxButton.YesNo, System.Windows.MessageBoxImage.Warning, System.Windows.MessageBoxResult.Yes);
+                if (answer != System.Windows.MessageBoxResult.Yes) return true;
+                Process.Start(new ProcessStartInfo("SystemPropertiesPerformance.exe") { UseShellExecute = true });
+                return false;
+            }
+            catch { return true; }
+        }
 
         [DllImport("psapi.dll")]
         private static extern bool EmptyWorkingSet(IntPtr process);

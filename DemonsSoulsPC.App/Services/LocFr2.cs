@@ -76,7 +76,6 @@ namespace DemonsSoulsPC.App.Services
             ["Selected folder does not exist."] = "Le dossier choisi n'existe pas.",
             ["eboot.bin not found in the selected folder. Please select the game dump root folder (containing eboot.bin)."] =
                 "eboot.bin introuvable dans ce dossier. Choisis le dossier racine du dump (celui qui contient eboot.bin).",
-            ["Neither a 'data' directory nor 'app0.zar' was found in the game dump."] = "Ni dossier « data » ni « app0.zar » dans ce dump.",
             [" (not tested; features this version does not support turn themselves off)"] = " (non testée ; les fonctions non gérées par cette version se désactivent toutes seules)",
 
             // Game setup progress

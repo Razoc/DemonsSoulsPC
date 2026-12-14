@@ -87,12 +87,12 @@ namespace DemonsSoulsPC.App.Services
                     }
                 }
 
-                var dataPath = Path.Combine(gamePath, "data");
-                var archivePath = Path.Combine(gamePath, "app0.zar");
-                if (!Directory.Exists(dataPath) && !File.Exists(archivePath))
+                // Demon's Souls keeps its data at the root of app0 (levels, textures, sound...): there is no "data" folder
+                // in any region (issue #32, 0.2.8: the old check refused every dump picked here).
+                if (!Directory.Exists(Path.Combine(gamePath, "levels")))
                 {
                     gameInfo.IsValid = false;
-                    gameInfo.ValidationError = Loc.T("Neither a 'data' directory nor 'app0.zar' was found in the game dump.");
+                    gameInfo.ValidationError = Loc.T("Dump.NoLevels");
                     return gameInfo;
                 }
 

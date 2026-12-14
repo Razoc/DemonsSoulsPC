@@ -66,6 +66,16 @@
                 </Grid>
             </Border>
 
+            <Border Style="{StaticResource SettingRowStyle}" ToolTip="{svc:Tr 'UI.KeyboardMouseTip'}">
+                <Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{svc:Tr 'UI.KeyboardMouse'}" Style="{StaticResource SettingLabelStyle}"/>
+                        <TextBlock Style="{StaticResource Info}"/>
+                    </StackPanel>
+                    <CheckBox IsChecked="{Binding KeyboardMouse}" Style="{StaticResource ToggleSwitchStyle}"/>
+                </Grid>
+            </Border>
+
             <Border Style="{StaticResource SettingRowStyle}" ToolTip="{svc:Tr 'UI.MotionTip'}" Visibility="Collapsed">
                 <Grid>
                     <StackPanel Orientation="Horizontal">

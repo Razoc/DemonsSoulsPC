@@ -5,8 +5,11 @@
   "repo": "Razoc/DemonsSoulsPC",
   "game": {
     "kind": "folder",
-    "label": "Your decrypted PS5 dump of Demon's Souls (PPSA01341, version 1.07 or 1.05): the folder with eboot.bin, sce_module and sce_sys. It is read where it is and never changed.",
-    "check": { "file": "eboot.bin" }
+    "label": "Your decrypted PS5 dump of Demon's Souls (any region, version 1.07 or 1.05): the folder with eboot.bin, sce_module, sce_sys, levels... It is read where it is and never changed.",
+    "check": {
+      "file": "eboot.bin",
+      "ids": ["PPSA01339", "PPSA01340", "PPSA01341", "PPSA01342", "PPSA01678", "PPSA01689", "PPSA01690", "PPSA01691"]
+    }
   },
   "prepare": {
     "program": ["DemonsSoulsPC.exe"],
@@ -22,6 +25,7 @@
   },
   "exit_codes": {
     "0": "ok",
+    "321": "The game engine stopped on an error, most often memory: the graphics card's (set Graphics to Low or Lowest on cards of 8 GB or less, update the graphics driver) or Windows' (\"could not reserve\": set the page file to System managed size). If it keeps happening, please send a report from the launcher.",
     "-1073741819": "Demon's Souls PC stopped because of a crash. Please send a report from the launcher: it includes Logs/dspc-summary.log, which tells us your PC, settings and what went wrong.",
     "3221225477": "Demon's Souls PC stopped because of a crash. Please send a report from the launcher: it includes Logs/dspc-summary.log, which tells us your PC, settings and what went wrong.",
     "-1073740791": "Demon's Souls PC stopped because of a crash. Please send a report from the launcher: it includes Logs/dspc-summary.log, which tells us your PC, settings and what went wrong.",
@@ -99,9 +103,20 @@
         { "label": "1920 x 1080", "set": { "size": "2" } },
         { "label": "2560 x 1440", "set": { "size": "3" } },
         { "label": "2560 x 1080 (21:9)", "set": { "size": "4" } },
-        { "label": "3440 x 1440 (21:9)", "set": { "size": "5" } }
+        { "label": "3440 x 1440 (21:9)", "set": { "size": "5" } },
+        { "label": "3840 x 1080 (32:9)", "set": { "size": "6" } },
+        { "label": "5120 x 1440 (32:9)", "set": { "size": "7" } }
       ],
       "defaults": { "size": "2" }
+    },
+    {
+      "id": "keyboard", "label": "Keyboard and mouse", "group": "Controls",
+      "help": "W A S D to move, E action, Space roll, R item, F two-handed, arrows switch weapon or item, left / right click attack, Shift and Ctrl left hand, middle click lock-on, Escape menu. F7 in the game makes the mouse the camera (F7 again frees it). A controller still works.",
+      "choices": [
+        { "label": "Off", "set": { "keyboardMouse": "false" } },
+        { "label": "On", "set": { "keyboardMouse": "true" } }
+      ],
+      "defaults": { "keyboardMouse": "false" }
     },
     {
       "id": "overlay", "label": "Performance overlay", "group": "Display",

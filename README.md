@@ -4,16 +4,18 @@ Lanceur PC pour **Demon's Souls** (remake PS5, Bluepoint 2020), à partir de **t
 Depuis la 0.2, le jeu tourne sur **KytyPS5 optimisé pour Demon's Souls** (le fork de
 [chenxiao07](https://github.com/chenxiao07/KytyPS5)) : **60 FPS en jeu** sur un PC de jeu récent.
 
+> 🇬🇧 English: [README.en.md](README.en.md)
+
 > Aucun fichier du jeu n'est fourni. Il te faut un dump PS5 déchiffré de Demon's Souls que tu as obtenu légalement.
 
-## État (version 0.2.7)
+## État (version 0.2.8)
 
 - **Moteur** : KytyPS5 de chenxiao07. Le jeu n'est pas converti : le moteur lit ton dump tel quel, sans le
   modifier. Testé : écran titre, « Continuer » avec une sauvegarde, partie en jeu.
 - **Performances** : **60 FPS stables en jeu** en 2560 × 1440 sur Ryzen 7 9800X3D + RTX 5070 (1 % bas : 58).
   D'après chenxiao07 : ~60 FPS sur i9-14900K + RTX 5090, 40-60 sur une carte de 8 Go, ~30 sur Steam Deck.
 - **Conseillé** : 32 Go de RAM et 12 Go de mémoire vidéo ; 16 Go d'espace libre (caches de shaders).
-- **Versions du jeu obligatoires : PPSA01341 01.007 (conseillée, testée) ou 01.005.** Les autres (01.000, 01.004…)
+- **Versions du jeu obligatoires : 01.007 (conseillée, testée) ou 01.005**, toutes régions (PPSA01341 Europe, PPSA01342 Amérique…). Les autres (01.000, 01.004…)
   sont refusées : les optimisations du moteur ne s'y appliquent pas (rendu plus lourd, plus de saccades). Mets ton
   dump à jour avec le patch 01.007.
 - **Génération d'images** (0.2.2) : NVIDIA DLSS ×2 à ×4 (RTX 40/50) et AMD FSR 3 ×2 (toutes cartes), calée sur le
@@ -35,6 +37,11 @@ Depuis la 0.2, le jeu tourne sur **KytyPS5 optimisé pour Demon's Souls** (le fo
 - **0.2.7** : une préparation des shaders restée active après la fermeture de son lanceur (mise à jour en cours de
   route) bloquait la suivante à l'assemblage (« Accès refusé »). Elle est maintenant arrêtée au démarrage de la
   suivante, et le lanceur arrête toujours sa préparation quand il se ferme.
+- **0.2.8** (demandes des joueurs) : **clavier et souris** (page Manette), résolutions **32:9** (3840 × 1080, 5120 × 1440),
+  le choix du dossier du jeu n'exige plus de dossier « data » (absent de Demon's Souls), **jeu moins gourmand** sur les
+  petits PC (mode économie de mémoire du moteur gardé sous 20 Go de RAM et 11 Go donnés au jeu au lieu de 12 ;
+  graphismes « bas » ou « très bas » choisis d'office pour les cartes de 8 et 6 Go), et un avertissement clair quand
+  le fichier d'échange de Windows est trop petit (« could not reserve 13824 MB »).
 - Pas encore : mode en ligne.
 
 ## Premier lancement : préparation des shaders (obligatoire)
@@ -88,7 +95,7 @@ s'ouvre au premier lancement. Un dump dans une autre version que 01.007 ou 01.00
 
 ### Mise à jour
 
-- **Depuis la 0.2.2 à 0.2.6** : automatique ; seul le lanceur change (même runtime, pas de nouvelle préparation des shaders).
+- **Depuis la 0.2.2 à 0.2.7** : automatique ; seul le lanceur change (même runtime, pas de nouvelle préparation des shaders).
 - **Depuis la 0.2.0 / 0.2.1** : automatique ; le lanceur télécharge le runtime 0.2.2 (DLSS, génération d'images).
   Tes sauvegardes, réglages et caches de shaders sont gardés.
 - **Depuis la 0.1** : automatique ; tes sauvegardes sont reprises (copie de secours dans `Build\saves-0.1`), l'ancien
@@ -114,10 +121,12 @@ activer DLSS/FSR donne peu de FPS en plus. Le vrai gain, c'est la génération d
 | Mise à l'échelle | **Celle du jeu**, **NVIDIA DLSS** Qualité / Équilibré / Performance / Ultra Performance, **DLAA**, ou **AMD FSR 3** ; sortie à la taille de la fenêtre. Avec DLSS en plus de la génération d'images NVIDIA, celle-ci peut se couper par moments |
 | Graphismes | **Standard** (le jeu comme sur PS5), **Bas** ou **Très bas** (ombres et détails lointains réduits, textures plus petites) |
 | Images/s | **30** (stable), **60** (celle du jeu, conseillée) ou **jusqu'à 120** (sans génération d'images) |
-| Résolution | 720p à 1440p, et 21:9 (2560 × 1080, 3440 × 1440) |
+| Résolution | 720p à 1440p, 21:9 (2560 × 1080, 3440 × 1440) et 32:9 (3840 × 1080, 5120 × 1440) |
 | Plein écran, VSync, compteur de FPS (F8 en jeu) | comme d'habitude ; le compteur compte les images générées |
 
-Manette conseillée (prise en charge par le moteur) ; au clavier, J/L/K/I = ×/○/□/△.
+Manette conseillée. **Clavier et souris** (page Manette, 0.2.8) : W A S D se déplacer, E action, Espace roulade, R objet,
+F à deux mains, flèches changer d'arme ou d'objet, clic gauche / droit attaques, Maj et Ctrl main gauche, clic molette
+verrouillage, Échap menu ; **F7** fait de la souris la caméra (F7 à nouveau la libère).
 Sauvegardes : `Build\Engine\_SaveData`. Réglages : `Build\dspc-settings.json`.
 
 ## Lignes de commande
@@ -145,12 +154,12 @@ Le nom d'utilisateur Windows est masqué dans le résumé. Les journaux complets
 ## Construire
 
 - Lanceur : `MSBuild DemonsSoulsPC.App\DemonsSoulsPC.App.csproj -restore -p:Configuration=Release`
-  (.NET Framework 4.8, un seul exe : les DLL sont embarquées).
+  (.NET Framework 4.8, un seul exe sans DLL : le JSON passe par `JavaScriptSerializer` de .NET).
 - Runtime : `Tools\release\make_runtime.ps1` (reprend la release Windows `v20261121` de chenxiao07/KytyPS5, commit
   `65433d2e`, sans ses scripts .cmd ni son lanceur ; ajoute `SOURCE.txt`, `engine-version.txt`, NVIDIA Streamline
   2.14.16 avec DLSS / DLSS-G / Reflex (`-Streamline`) et `amd_fidelityfx_vk.dll` du FidelityFX SDK 1.1.4
   (`-FidelityFx`)).
-- Zip RecompLauncher : `Tools\release\make_launcher_zip.ps1 -Version 0.2.7`.
+- Zip RecompLauncher : `Tools\release\make_launcher_zip.ps1 -Version 0.2.8`.
 - Icône (originale, aucune image du jeu) : `Tools\release\make_icon.ps1`.
 
 ## Crédits et licences
@@ -158,8 +167,7 @@ Le nom d'utilisateur Windows est masqué dans le résumé. Les journaux complets
 - **[chenxiao07/KytyPS5](https://github.com/chenxiao07/KytyPS5)** : le moteur (émulateur KytyPS5 optimisé pour
   Demon's Souls), distribué sans modification dans le runtime sous **licence GPL-2.0** (texte dans
   `Build\Engine\LICENSE`, code source : lien dans `Build\Engine\SOURCE.txt`). Sur ton PC, le lanceur y retouche
-  deux choses, décrites dans `SOURCE.txt` : le mode « économie de mémoire » (coupé : il ralentissait le jeu sur la
-  plupart des PC de 32 Go) et le titre de la fenêtre (« Demon's Souls PC »). Rien de modifié n'est distribué.
+  deux choses, décrites dans `SOURCE.txt` : le mode « économie de mémoire » (coupé à partir de 20 Go de RAM : il ralentissait le jeu sur la plupart des PC de 32 Go) et le titre de la fenêtre (« Demon's Souls PC »). Rien de modifié n'est distribué.
 - **NVIDIA Streamline, DLSS, DLSS Frame Generation et Reflex** (licence MIT pour Streamline, licences NVIDIA DLSS et
   Reflex jointes) et **AMD FidelityFX SDK / FSR 3** (licence MIT) : fichiers redistribuables d'origine, dans le
   runtime.

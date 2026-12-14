@@ -112,6 +112,10 @@ namespace DemonsSoulsPC.App.Models
         [JsonPropertyName("cpPriority")]
         public int CpPriority { get; set; } = 2;
 
+        // 0.2.8: play with keyboard and mouse (the engine's layout, -KeyboardMouseControls).
+        [JsonPropertyName("keyboardMouse")]
+        public bool KeyboardMouse { get; set; } = false;
+
         [JsonPropertyName("padMotion")]
         public bool MotionControls { get; set; } = false;
 
