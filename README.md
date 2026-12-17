@@ -8,7 +8,7 @@ Depuis la 0.2, le jeu tourne sur **KytyPS5 optimisé pour Demon's Souls** (le fo
 
 > Aucun fichier du jeu n'est fourni. Il te faut un dump PS5 déchiffré de Demon's Souls que tu as obtenu légalement.
 
-## État (version 0.2.8)
+## État (version 0.2.9)
 
 - **Moteur** : KytyPS5 de chenxiao07. Le jeu n'est pas converti : le moteur lit ton dump tel quel, sans le
   modifier. Testé : écran titre, « Continuer » avec une sauvegarde, partie en jeu.
@@ -42,6 +42,13 @@ Depuis la 0.2, le jeu tourne sur **KytyPS5 optimisé pour Demon's Souls** (le fo
   petits PC (mode économie de mémoire du moteur gardé sous 20 Go de RAM et 11 Go donnés au jeu au lieu de 12 ;
   graphismes « bas » ou « très bas » choisis d'office pour les cartes de 8 et 6 Go), et un avertissement clair quand
   le fichier d'échange de Windows est trop petit (« could not reserve 13824 MB »).
+- **0.2.9** (avis des joueurs, et corrections de [Zarkistas](https://github.com/Zarkistas)) : dump en **archive .zar** accepté
+  (tout le dossier du jeu dans un fichier ZArchive, environ un tiers plus petit, lu sans l'extraire ; premier réglage, ou
+  `DemonsSoulsPC.exe --prepare "D:\Jeux\PPSA01341-app0.zar"`), **Mode carte graphique sûr** (page Avancé, contre le code 321
+  « device lost »), touches à leur place sur AZERTY, flou de mouvement et vignette réglables, test réseau et logo
+  PlayStation passés, fichier d'échange agrandi avant le moteur, cause des arrêts du moteur expliquée.
+- **Non prises en charge** : GeForce GTX 900 et 10 (GTX 960 à 1080 Ti). Il manque à ces cartes une fonction Vulkan exigée par
+  le moteur (présente à partir des GTX 16 et RTX 20) : le jeu se ferme avec le code 321. Le lanceur prévient avant la préparation.
 - Pas encore : mode en ligne.
 
 ## Premier lancement : préparation des shaders (obligatoire)
@@ -95,7 +102,7 @@ s'ouvre au premier lancement. Un dump dans une autre version que 01.007 ou 01.00
 
 ### Mise à jour
 
-- **Depuis la 0.2.2 à 0.2.7** : automatique ; seul le lanceur change (même runtime, pas de nouvelle préparation des shaders).
+- **Depuis la 0.2.2 à 0.2.8** : automatique ; seul le lanceur change (même runtime, pas de nouvelle préparation des shaders).
 - **Depuis la 0.2.0 / 0.2.1** : automatique ; le lanceur télécharge le runtime 0.2.2 (DLSS, génération d'images).
   Tes sauvegardes, réglages et caches de shaders sont gardés.
 - **Depuis la 0.1** : automatique ; tes sauvegardes sont reprises (copie de secours dans `Build\saves-0.1`), l'ancien
@@ -124,7 +131,7 @@ activer DLSS/FSR donne peu de FPS en plus. Le vrai gain, c'est la génération d
 | Résolution | 720p à 1440p, 21:9 (2560 × 1080, 3440 × 1440) et 32:9 (3840 × 1080, 5120 × 1440) |
 | Plein écran, VSync, compteur de FPS (F8 en jeu) | comme d'habitude ; le compteur compte les images générées |
 
-Manette conseillée. **Clavier et souris** (page Manette, 0.2.8) : W A S D se déplacer, E action, Espace roulade, R objet,
+Manette conseillée. **Clavier et souris** (page Manette, 0.2.8) : Z Q S D se déplacer (W A S D sur un clavier QWERTY), E action, Espace roulade, R objet,
 F à deux mains, flèches changer d'arme ou d'objet, clic gauche / droit attaques, Maj et Ctrl main gauche, clic molette
 verrouillage, Échap menu ; **F7** fait de la souris la caméra (F7 à nouveau la libère).
 Sauvegardes : `Build\Engine\_SaveData`. Réglages : `Build\dspc-settings.json`.
@@ -159,7 +166,7 @@ Le nom d'utilisateur Windows est masqué dans le résumé. Les journaux complets
   `65433d2e`, sans ses scripts .cmd ni son lanceur ; ajoute `SOURCE.txt`, `engine-version.txt`, NVIDIA Streamline
   2.14.16 avec DLSS / DLSS-G / Reflex (`-Streamline`) et `amd_fidelityfx_vk.dll` du FidelityFX SDK 1.1.4
   (`-FidelityFx`)).
-- Zip RecompLauncher : `Tools\release\make_launcher_zip.ps1 -Version 0.2.8`.
+- Zip RecompLauncher : `Tools\release\make_launcher_zip.ps1 -Version 0.2.9`.
 - Icône (originale, aucune image du jeu) : `Tools\release\make_icon.ps1`.
 
 ## Crédits et licences

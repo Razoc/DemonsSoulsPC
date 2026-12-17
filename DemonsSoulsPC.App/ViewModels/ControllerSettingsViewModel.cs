@@ -36,21 +36,6 @@ namespace DemonsSoulsPC.App.ViewModels
             }
         }
 
-        // 0.2.8: keyboard and mouse (the engine's layout; F7 makes the mouse the camera).
-        public bool KeyboardMouse
-        {
-            get => _mainViewModel.Settings.KeyboardMouse;
-            set
-            {
-                if (_mainViewModel.Settings.KeyboardMouse != value)
-                {
-                    _mainViewModel.Settings.KeyboardMouse = value;
-                    OnPropertyChanged();
-                    _mainViewModel.OnPropertyChanged(nameof(MainWindowViewModel.Settings));
-                }
-            }
-        }
-
         public bool TriggerState
         {
             get => _mainViewModel.Settings.TriggerState;
@@ -91,7 +76,7 @@ namespace DemonsSoulsPC.App.ViewModels
             get
             {
                 int percent = _mainViewModel.Settings.EffectiveRumblePercent;
-                int index = Array.IndexOf(RumblePresets, percent);
+                int index = _customRumble ? -1 : Array.IndexOf(RumblePresets, percent);
                 return index >= 0 ? index : RumblePresets.Length - 1;
             }
             set
@@ -99,14 +84,19 @@ namespace DemonsSoulsPC.App.ViewModels
                 if (value < 0 || value >= RumblePresets.Length) return;
                 if (RumblePresets[value] < 0)
                 {
-                    // "Custom": keep the strength and unlock the number box.
+                    // "Custom": keep the strength and unlock the number box. Remembered here: recomputed from the
+                    // percent alone, the index fell back on the matching preset and the box never showed.
+                    _customRumble = true;
                     OnPropertyChanged(nameof(RumbleIndex));
                     OnPropertyChanged(nameof(IsCustomRumble));
                     return;
                 }
+                _customRumble = false;
                 SetRumblePercent(RumblePresets[value]);
             }
         }
+
+        private bool _customRumble;
 
         public bool IsCustomRumble => RumblePresets[RumbleIndex] < 0;
 
@@ -137,6 +127,20 @@ namespace DemonsSoulsPC.App.ViewModels
                 if (_mainViewModel.Settings.SwitchBoost != value)
                 {
                     _mainViewModel.Settings.SwitchBoost = value;
+                    OnPropertyChanged();
+                    _mainViewModel.OnPropertyChanged(nameof(MainWindowViewModel.Settings));
+                }
+            }
+        }
+
+        public bool KeyboardMouse
+        {
+            get => _mainViewModel.Settings.KeyboardMouse;
+            set
+            {
+                if (_mainViewModel.Settings.KeyboardMouse != value)
+                {
+                    _mainViewModel.Settings.KeyboardMouse = value;
                     OnPropertyChanged();
                     _mainViewModel.OnPropertyChanged(nameof(MainWindowViewModel.Settings));
                 }

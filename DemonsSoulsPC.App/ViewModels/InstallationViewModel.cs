@@ -62,7 +62,7 @@ namespace DemonsSoulsPC.App.ViewModels
         private void Precompile()
         {
             var dump = _mainViewModel.Settings.GameDumpPath;
-            if (string.IsNullOrEmpty(dump) || !System.IO.File.Exists(System.IO.Path.Combine(dump, "eboot.bin")))
+            if (!GameSetup.IsGame(dump))
             {
                 MessageBox.Show(Loc.T("The game folder (with eboot.bin) was not found: choose it again in the settings."), "Demon’s Souls PC");
                 return;

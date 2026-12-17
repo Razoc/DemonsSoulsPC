@@ -253,7 +253,11 @@ namespace DemonsSoulsPC.App.Services
                 StatusChanged?.Invoke(p.Message);
                 ProgressChanged?.Invoke(p.Percent);
             });
-            await setup.RunAsync(settings.GameDumpPath!, report);
+            var features = await setup.RunAsync(settings.GameDumpPath!, report);
+            // The dump may have been patched since (01.005 -> 01.007): the page showed the old version until now.
+            settings.GameVersion = features.Version;
+            settings.GameTitleId = features.TitleId;
+            _settingsManager.Save(settings);
             return true;
         }
 

@@ -59,6 +59,7 @@
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBox Grid.Column="0"
                                  Text="{Binding GameDumpPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -66,6 +67,10 @@
                                  ToolTip="{svc:Tr 'Type or paste the dump folder, or use Browse'}"/>
                         <Button Grid.Column="1" Content="{svc:Tr 'Browse...'}"
                                 Command="{Binding BrowseCommand}"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Margin="10,0,0,0" MinWidth="100"/>
+                        <Button Grid.Column="2" Content="{svc:Tr 'UI.PickZar'}"
+                                Command="{Binding BrowseZarCommand}"
                                 Style="{StaticResource SecondaryButtonStyle}"
                                 Margin="10,0,0,0" MinWidth="100"/>
                     </Grid>

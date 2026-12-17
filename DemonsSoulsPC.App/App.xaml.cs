@@ -65,7 +65,7 @@ namespace DemonsSoulsPC.App
             // success; progress and errors in Logs\setup.log).
             if (e.Args.Length == 2 && e.Args[0] == "--setup")
             {
-                RunSetupWithoutWindow(e.Args[1]);
+                RunSetupWithoutWindow(FullDumpPath(e.Args[1]));
                 return;
             }
             // DemonsSoulsPC.exe --prepare "<dump folder>": for RecompLauncher (recomplauncher.json). Installs or updates the
@@ -73,7 +73,7 @@ namespace DemonsSoulsPC.App
             // "progress <0-1> <text>" lines; exit code 0 on success.
             if (e.Args.Length == 2 && e.Args[0] == "--prepare")
             {
-                RunPrepareWithoutWindow(e.Args[1]);
+                RunPrepareWithoutWindow(FullDumpPath(e.Args[1]));
                 return;
             }
             // DemonsSoulsPC.exe --install "<folder>": the install window's work without a window (exit code 0 on
@@ -234,7 +234,7 @@ namespace DemonsSoulsPC.App
                 return; // keep the current runtime
             InitializeSettings();
             // A known dump is set up on the new runtime by the main window (MainWindowViewModel); otherwise the wizard asks for it.
-            if (string.IsNullOrEmpty(_settings.GameDumpPath) || !File.Exists(Path.Combine(_settings.GameDumpPath, "eboot.bin")))
+            if (!GameSetup.IsGame(_settings.GameDumpPath))
             {
                 _settings.FirstRunComplete = false;
                 _settingsManager.Save(_settings);
@@ -251,7 +251,7 @@ namespace DemonsSoulsPC.App
             {
                 InitializeSettings();
                 var dump = _settings.GameDumpPath ?? GameFeatures.Load(GameSetup.EngineDirectory(root))?.Dump;
-                if (string.IsNullOrEmpty(dump) || !File.Exists(Path.Combine(dump, "eboot.bin")))
+                if (!GameSetup.IsGame(dump))
                     throw new DirectoryNotFoundException("The game folder (with eboot.bin) is not set up.");
                 var progress = new Progress<(int Percent, string Message)>(p =>
                 {
@@ -296,6 +296,13 @@ namespace DemonsSoulsPC.App
                 Services.GameSetup.AppendLog(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}\n");
             }
             catch { }
+        }
+
+        // A relative dump folder resolved now, against the folder the command was typed in: saved as is, the game
+        // looked for it from Build\Engine (the script's working folder) and never found eboot.bin.
+        private static string FullDumpPath(string dump)
+        {
+            try { return Path.GetFullPath(dump.Trim().Trim('"')); } catch { return dump; }
         }
 
         private async void RunSetupWithoutWindow(string dump)

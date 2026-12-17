@@ -8,7 +8,7 @@ Since 0.2 the game runs on **KytyPS5 tuned for Demon's Souls** (the fork by
 
 > No game file is provided. You need a decrypted PS5 dump of Demon's Souls that you obtained legally.
 
-## Status (version 0.2.8)
+## Status (version 0.2.9)
 
 - **Engine**: KytyPS5 by chenxiao07. The game is not converted: the engine reads your dump as it is and never changes
   it. Tested: title screen, "Continue" with a save, play.
@@ -26,6 +26,8 @@ Since 0.2 the game runs on **KytyPS5 tuned for Demon's Souls** (the fork by
 - **Full-screen launcher, 100% controller**; it is what RecompLauncher's **Play** opens.
 - **Keyboard and mouse** (0.2.8, Controller page): see below.
 - **Resolutions**: 720p to 1440p, 21:9 (2560 x 1080, 3440 x 1440) and 32:9 (3840 x 1080, 5120 x 1440).
+- **Not supported**: GeForce GTX 900 and 10 series (GTX 960 to 1080 Ti). The engine needs a Vulkan feature that NVIDIA
+  cards have from the GTX 16 and RTX 20 series on; on older ones the game closes with code 321.
 - Not yet: online play.
 
 ## First start: shader preparation (required)
@@ -63,7 +65,7 @@ Turn on **Keyboard and mouse** on the Controller page (or in RecompLauncher's se
 
 | Key | Action |
 |---|---|
-| W A S D | move |
+| W A S D (Z Q S D on AZERTY) | move |
 | E | action (talk, open, pick up) |
 | Space | roll / run |
 | R | use item |
@@ -83,8 +85,9 @@ A controller still works at the same time.
   13.5 GB at start and uses about 20 GB in play. Set the page file to **System managed size** (Settings > System >
   About > Advanced system settings > Performance > Settings > Advanced > Virtual memory), then restart. The launcher
   warns about it before starting (0.2.8).
-- **Code 321 / "device lost"** on cards of 8 GB or less (GTX 1060, 1070...): set Graphics to **Low** or **Lowest**
-  and update the graphics driver.
+- **Code 321 / "device lost"**: on a GTX 900 or 10 series card, the card is not supported (see above). On another card,
+  update the graphics driver, set Graphics to **Low** with 8 GB of video memory or less, then try **Safe GPU mode**
+  (Advanced page): about 37% fewer frames per second, but it can prevent these stops.
 - Anything else: send a report from RecompLauncher, or open an issue with `Logs\dspc-summary.log`.
 
 ## FAQ
@@ -92,7 +95,9 @@ A controller still works at the same time.
 - **Version 1.04?** Not supported on purpose: the engine is tuned for 1.05 and 1.07. Apply the game's update to your
   dump.
 - **Linux / Proton?** Not supported for now (the shader preparation fails under Proton, issue #26).
-- **.zar packages?** Not yet: the dump must be an extracted folder.
+- **.zar packages?** Yes since 0.2.9: the game folder packed into one ZArchive file (eboot.bin and sce_sys at its root,
+  about two thirds of the size) is read without extracting it. Choose it in the first setup (".zar archive..."), or run
+  `DemonsSoulsPC.exe --prepare "D:\Games\PPSA01341-app0.zar"`. RecompLauncher itself only lets you pick a folder.
 - **Cheats?** Not provided.
 
 ## Credits and licenses

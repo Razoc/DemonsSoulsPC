@@ -47,6 +47,12 @@ namespace DemonsSoulsPC.App.Services
         private readonly Timer _writer;
         private string? _engineLogStem;
         private int? _exitCode;
+        private readonly string _graphicsCards;
+        private readonly string _commitAtLaunch;
+
+        // The engine's own error message when it stopped on one (exit code 321), and what to do about it; read at Finish.
+        public string? EngineErrorText { get; private set; }
+        public string? EngineAdvice { get; private set; }
 
         public SessionReport(string root, AppSettings? settings, string command)
         {
@@ -58,6 +64,9 @@ namespace DemonsSoulsPC.App.Services
             _summaryPath = Path.Combine(logs, FileName);
             try { CleanOldLogs(root); } catch { }
             _machine = Machine();
+            _graphicsCards = GraphicsCards();
+            // At launch: the engine commits its memory as it starts, so the commit left afterwards says nothing.
+            try { _commitAtLaunch = MemoryCheck.DescribeCommit(); } catch { _commitAtLaunch = "Mémoire engageable : inconnue"; }
             Write();
             _sampler = new Timer(_ => Sample(), null, 1000, 1000);
             _writer = new Timer(_ => Write(), null, 30000, 30000);
@@ -75,6 +84,7 @@ namespace DemonsSoulsPC.App.Services
             lock (_lock) _exitCode = exitCode;
             _sampler.Change(Timeout.Infinite, Timeout.Infinite);
             _writer.Change(Timeout.Infinite, Timeout.Infinite);
+            try { ReadEngineError(); } catch { }
             string text;
             lock (_lock) text = Build();
             var logs = Path.Combine(_root, "Logs");
@@ -144,7 +154,7 @@ namespace DemonsSoulsPC.App.Services
             s.AppendLine();
             s.AppendLine("[Réglages]");
             if (_settings != null)
-                s.AppendLine($"Taille {_settings.Size}, FPS {_settings.Fps} (0=30, 1=60, 2=120), graphismes {_settings.Lighting} (0=standard), VSync {_settings.VSync}, plein écran {_settings.Fullscreen}, overlay {_settings.Overlay}, langue {_settings.Language}, priorité {_settings.Priority}");
+                s.AppendLine($"Taille {_settings.Size}, FPS {_settings.Fps} (0=30, 1=60, 2=120), graphismes {_settings.Lighting} (0=standard), VSync {_settings.VSync}, plein écran {_settings.Fullscreen}, overlay {_settings.Overlay}, clavier-souris {_settings.KeyboardMouse}, flou {_settings.MotionBlur}, vignette {_settings.Vignette}, test réseau sauté {_settings.SkipNetworkCheck}, logo passé {_settings.SkipIntro}, préchauffe complète {_settings.FullPipelineWarmup}, langue {_settings.Language}, priorité {_settings.Priority}");
             s.AppendLine("Commande : " + _command);
             s.AppendLine();
             s.AppendLine("[Shaders]");
@@ -154,12 +164,52 @@ namespace DemonsSoulsPC.App.Services
             s.Append(FpsSummary());
             s.AppendLine();
             s.Append(EngineSection());
+            s.AppendLine();
+            s.Append(Brief());
             return s.ToString();
+        }
+
+        // Last in the summary on purpose: a RecompLauncher report quotes only the end of the log it sends (about
+        // 2000 characters), so what a bug report needs most is repeated here, short.
+        private string Brief()
+        {
+            var s = new StringBuilder();
+            s.AppendLine("[En bref]");
+            var game = GameFeatures.Load(GameSetup.EngineDirectory(_root));
+            s.AppendLine($"Lanceur {DspcInfo.CurrentVersionText}, moteur {GameSetup.EngineVersion(_root)}, jeu {game?.TitleId} {game?.Version}");
+            s.AppendLine("Carte graphique : " + (_graphicsCards.Length > 0 ? _graphicsCards : "inconnue"));
+            s.AppendLine(_commitAtLaunch + " (au lancement)");
+            if (_exitCode != null)
+                s.AppendLine($"Fin : code {_exitCode} (0x{_exitCode:X8}) — {ExitMeaning(_exitCode.Value)}");
+            if (EngineErrorText != null)
+                s.AppendLine("Erreur du moteur : " + Shorten(Anonymize(EngineErrorText), 400));
+            if (EngineAdvice != null)
+                s.AppendLine("Conseil : " + EngineAdvice);
+            return s.ToString();
+        }
+
+        private void ReadEngineError()
+        {
+            if (_engineLogStem == null) return;
+            var engine = GameSetup.EngineDirectory(_root);
+            var lines = ReadShared(Path.Combine(engine, _engineLogStem + ".out.log"))
+                .Concat(ReadShared(Path.Combine(engine, _engineLogStem + ".err.log")));
+            var error = EngineError.Extract(lines);
+            lock (_lock)
+            {
+                EngineErrorText = error;
+                EngineAdvice = EngineError.Advice(error, _graphicsCards);
+            }
         }
 
         private string FpsSummary()
         {
-            if (_samples.Count == 0) return "Pas encore de mesure (la fenêtre du jeu n'a pas affiché de FPS).\n";
+            // The FPS come from the engine's title ("fps: N"), which the launcher replaces with "Demon's Souls PC"
+            // (EngineTitle) unless DSPC_TITLE_FPS=1: without it there is nothing to measure, whatever the frame rate.
+            if (_samples.Count == 0)
+                return Environment.GetEnvironmentVariable("DSPC_TITLE_FPS") == "1"
+                    ? "Pas encore de mesure (la fenêtre du jeu n'a pas affiché de FPS).\n"
+                    : "Pas de mesure : le titre de la fenêtre, d'où viennent les FPS, est remplacé par « " + EngineTitle.Title + " ». Pour les mesurer, lancer avec la variable d'environnement DSPC_TITLE_FPS=1.\n";
             // Loading screens and menus count too: the per-minute list shows where the frame rate fell.
             var values = _samples.Select(x => x.Fps).ToList();
             var sorted = values.OrderBy(v => v).ToList();
@@ -202,7 +252,9 @@ namespace DemonsSoulsPC.App.Services
             var errPath = Path.Combine(engine, stem + ".err.log");
             var lines = ReadShared(outPath);
             var s = new StringBuilder();
-            s.AppendLine($"[Moteur] journal : Build\\Engine\\{stem}.out.log ({lines.Count} lignes ; l'essentiel est copié dans Logs\\{EngineCopy} à la fin)");
+            // The script names its logs with a full path: shown as it is (no "Build\Engine\" in front of a full path).
+            var shown = Path.IsPathRooted(stem) ? Anonymize(stem) : "Build\\Engine\\" + stem;
+            s.AppendLine($"[Moteur] journal : {shown}.out.log ({lines.Count} lignes ; l'essentiel est copié dans Logs\\{EngineCopy} à la fin)");
             foreach (var line in lines.Where(l => l.StartsWith("PC memory:") || l.StartsWith("Vulkan GPU in use") || l.StartsWith("Static pipeline binaries")
                          || l.StartsWith("Shader prefetch cache: ") && l.Contains("translated before") || l.StartsWith("Shader prefetch wait: done")
                          || l.StartsWith("Pipeline warmup") || l.StartsWith("Presents limited")).Take(12))
@@ -299,11 +351,25 @@ namespace DemonsSoulsPC.App.Services
             return s.ToString();
         }
 
+        private static string GraphicsCards()
+        {
+            try
+            {
+                var names = new List<string>();
+                using (var gpu = new ManagementObjectSearcher("SELECT Name, DriverVersion FROM Win32_VideoController"))
+                    foreach (var o in gpu.Get())
+                        names.Add($"{o["Name"]} (pilote {o["DriverVersion"]})");
+                return string.Join(", ", names);
+            }
+            catch { return ""; }
+        }
+
         private static string ExitMeaning(int code)
         {
             switch (unchecked((uint)code))
             {
                 case 0: return "fermeture normale";
+                case EngineError.HaltCode: return "le moteur s'est arrêté sur une erreur (voir « Erreur du moteur »)";
                 case 0xC0000005: return "plantage (accès mémoire)";
                 case 0xC0000409: return "plantage (arrêt d'urgence)";
                 case 0xC0000135: return "fichier DLL manquant";

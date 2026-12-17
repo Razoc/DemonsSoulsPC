@@ -25,13 +25,15 @@
   },
   "exit_codes": {
     "0": "ok",
-    "321": "The game engine stopped on an error, most often memory: the graphics card's (set Graphics to Low or Lowest on cards of 8 GB or less, update the graphics driver) or Windows' (\"could not reserve\": set the page file to System managed size). If it keeps happening, please send a report from the launcher.",
     "-1073741819": "Demon's Souls PC stopped because of a crash. Please send a report from the launcher: it includes Logs/dspc-summary.log, which tells us your PC, settings and what went wrong.",
     "3221225477": "Demon's Souls PC stopped because of a crash. Please send a report from the launcher: it includes Logs/dspc-summary.log, which tells us your PC, settings and what went wrong.",
     "-1073740791": "Demon's Souls PC stopped because of a crash. Please send a report from the launcher: it includes Logs/dspc-summary.log, which tells us your PC, settings and what went wrong.",
     "3221226505": "Demon's Souls PC stopped because of a crash. Please send a report from the launcher: it includes Logs/dspc-summary.log, which tells us your PC, settings and what went wrong.",
     "-1073741515": "A file the game needs is missing (a DLL). Reinstall Demon's Souls PC from the launcher.",
     "3221225781": "A file the game needs is missing (a DLL). Reinstall Demon's Souls PC from the launcher.",
+    "321": "The game engine stopped on an error. The end of Logs/dspc-summary.log (\"[En bref]\") gives the error and what to do; the most common are a paging file too small for the memory the game reserves at start, and a graphics card the engine does not support (GeForce GTX 900/10). For \"device lost\" on another card, turn on Safe GPU mode. Please send a report from the launcher if it is something else.",
+    "-1073741571": "Demon's Souls PC stopped because of a crash (stack overflow). Please send a report from the launcher: it includes Logs/dspc-summary.log, which tells us your PC, settings and what went wrong.",
+    "3221225725": "Demon's Souls PC stopped because of a crash (stack overflow). Please send a report from the launcher: it includes Logs/dspc-summary.log, which tells us your PC, settings and what went wrong.",
     "2": "Demon's Souls PC could not start the game. Please send a report from the launcher: Logs/dspc-error.log says why."
   },
   "config": [
@@ -111,7 +113,7 @@
     },
     {
       "id": "keyboard", "label": "Keyboard and mouse", "group": "Controls",
-      "help": "W A S D to move, E action, Space roll, R item, F two-handed, arrows switch weapon or item, left / right click attack, Shift and Ctrl left hand, middle click lock-on, Escape menu. F7 in the game makes the mouse the camera (F7 again frees it). A controller still works.",
+      "help": "W A S D to move (Z Q S D on an AZERTY keyboard), E action, Space roll, R item, F two-handed, arrows switch weapon or item, left / right click attack, Shift and Ctrl left hand, middle click lock-on, Escape menu. F7 in the game makes the mouse the camera (F7 again frees it). A controller still works.",
       "choices": [
         { "label": "Off", "set": { "keyboardMouse": "false" } },
         { "label": "On", "set": { "keyboardMouse": "true" } }
@@ -127,6 +129,42 @@
         { "label": "Detailed", "set": { "overlay": "2" } }
       ],
       "defaults": { "overlay": "0" }
+    },
+    {
+      "id": "motionblur", "label": "Motion blur", "group": "Picture",
+      "help": "The game's blur when the camera turns fast. Off, the picture stays sharp in motion.",
+      "choices": [
+        { "label": "On", "set": { "motionblur": "true" } },
+        { "label": "Off", "set": { "motionblur": "false" } }
+      ],
+      "defaults": { "motionblur": "true" }
+    },
+    {
+      "id": "vignette", "label": "Vignette", "group": "Picture",
+      "help": "The darkening of the picture's edges. Off, the edges are as bright as the centre.",
+      "choices": [
+        { "label": "On", "set": { "vignette": "true" } },
+        { "label": "Off", "set": { "vignette": "false" } }
+      ],
+      "defaults": { "vignette": "true" }
+    },
+    {
+      "id": "safegpu", "label": "Safe GPU mode", "group": "Picture",
+      "help": "Only if the game closes with code 321 (device lost) or the screen goes black while the driver restarts: the engine runs the card's compute work one step at a time. About 37% fewer frames per second.",
+      "choices": [
+        { "label": "Off", "set": { "safeGpu": "false" } },
+        { "label": "On", "set": { "safeGpu": "true" } }
+      ],
+      "defaults": { "safeGpu": "false" }
+    },
+    {
+      "id": "netcheck", "label": "Network check", "group": "Controls",
+      "help": "On a PC the game never reaches its servers. Skipped, Continue loads the game without \"Unable to connect to the server\" and \"Continue offline\".",
+      "choices": [
+        { "label": "Skipped", "set": { "skipnetcheck": "true" } },
+        { "label": "As on the PS5", "set": { "skipnetcheck": "false" } }
+      ],
+      "defaults": { "skipnetcheck": "true" }
     }
   ],
   "actions": [

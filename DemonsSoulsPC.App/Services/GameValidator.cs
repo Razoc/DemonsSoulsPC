@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 using DemonsSoulsPC.App.Models;
 
@@ -20,6 +21,15 @@ namespace DemonsSoulsPC.App.Services
 
             try
             {
+                // The whole game folder packed into one .zar file: its contents cannot be listed here, only its param.json.
+                if (GameSetup.IsZar(gamePath))
+                {
+                    ReadGameMetadata(gamePath, gameInfo);
+                    gameInfo.ValidationError = GameSetup.IsDemonsSouls(gamePath) ? GameFeatures.UnsupportedVersionMessage(gamePath) : Loc.T("Dump.ZarUnreadable");
+                    gameInfo.IsValid = gameInfo.ValidationError == null;
+                    return gameInfo;
+                }
+
                 // Check if path exists
                 if (!Directory.Exists(gamePath))
                 {

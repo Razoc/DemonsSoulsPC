@@ -75,9 +75,22 @@
                 </Grid>
             </Border>
 
-            <Border Style="{StaticResource SettingRowStyle}" Visibility="Collapsed">
+            <Border Style="{StaticResource SettingRowStyle}" ToolTip="{svc:Tr 'UI.SkipNetworkCheckTip'}">
                 <Grid>
-                    <TextBlock Text="{svc:Tr 'UI.SkipIntro'}" Style="{StaticResource SettingLabelStyle}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{svc:Tr 'UI.SkipNetworkCheck'}" Style="{StaticResource SettingLabelStyle}"/>
+                        <TextBlock Style="{StaticResource Info}"/>
+                    </StackPanel>
+                    <CheckBox IsChecked="{Binding SkipNetworkCheck}" Style="{StaticResource ToggleSwitchStyle}"/>
+                </Grid>
+            </Border>
+
+            <Border Style="{StaticResource SettingRowStyle}" ToolTip="{Binding SkipIntroNote}">
+                <Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{svc:Tr 'UI.SkipIntro'}" Style="{StaticResource SettingLabelStyle}"/>
+                        <TextBlock Style="{StaticResource Info}"/>
+                    </StackPanel>
                     <CheckBox IsChecked="{Binding SkipIntro}" Style="{StaticResource ToggleSwitchStyle}"/>
                 </Grid>
             </Border>
@@ -98,46 +111,26 @@
                 </Grid>
             </Border>
 
-            <Border Style="{StaticResource SettingRowStyle}" ToolTip="{svc:Tr 'UI.PriorityTip'}">
+            <Border Style="{StaticResource SettingRowStyle}" ToolTip="{svc:Tr 'UI.WarmupTip'}">
                 <Grid>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{svc:Tr 'UI.CpPriority'}" Style="{StaticResource SettingLabelStyle}"/>
+                        <TextBlock Text="{svc:Tr 'UI.Warmup'}" Style="{StaticResource SettingLabelStyle}"/>
                         <TextBlock Style="{StaticResource Info}"/>
                     </StackPanel>
-                    <ComboBox ItemsSource="{Binding CpPriorityOptions}" SelectedItem="{Binding CpPriority}"
-                              Style="{StaticResource ModernComboBoxStyle}" Width="160" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                    <CheckBox IsChecked="{Binding FullPipelineWarmup}" Style="{StaticResource ToggleSwitchStyle}"/>
                 </Grid>
             </Border>
 
-            <Border Style="{StaticResource SettingRowStyle}" ToolTip="{svc:Tr 'UI.ShaderCacheTip'}">
+            <Border Style="{StaticResource SettingRowStyle}" ToolTip="{svc:Tr 'UI.SafeGpuTip'}">
                 <Grid>
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{svc:Tr 'UI.ShaderCache'}" Style="{StaticResource SettingLabelStyle}"/>
+                        <TextBlock Text="{svc:Tr 'UI.SafeGpu'}" Style="{StaticResource SettingLabelStyle}"/>
                         <TextBlock Style="{StaticResource Info}"/>
                     </StackPanel>
-                    <CheckBox IsChecked="{Binding ShaderCache}" Style="{StaticResource ToggleSwitchStyle}"/>
+                    <CheckBox IsChecked="{Binding SafeGpu}" Style="{StaticResource ToggleSwitchStyle}"/>
                 </Grid>
             </Border>
 
-            <Border Style="{StaticResource SettingRowStyle}" ToolTip="{svc:Tr 'UI.DrawPrepTip'}">
-                <Grid>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{svc:Tr 'UI.DrawPrep'}" Style="{StaticResource SettingLabelStyle}"/>
-                        <TextBlock Style="{StaticResource Info}"/>
-                    </StackPanel>
-                    <CheckBox IsChecked="{Binding DrawPrepTuning}" Style="{StaticResource ToggleSwitchStyle}"/>
-                </Grid>
-            </Border>
-
-            <Border Style="{StaticResource SettingRowStyle}" ToolTip="{svc:Tr 'UI.WatchdogTip'}">
-                <Grid>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="{svc:Tr 'UI.Watchdog'}" Style="{StaticResource SettingLabelStyle}"/>
-                        <TextBlock Style="{StaticResource Info}"/>
-                    </StackPanel>
-                    <CheckBox IsChecked="{Binding HangWatchdog}" Style="{StaticResource ToggleSwitchStyle}"/>
-                </Grid>
-            </Border>
         </StackPanel>
     </Grid>
 </UserControl>

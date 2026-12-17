@@ -124,8 +124,14 @@ namespace DemonsSoulsPC.App.Views
         // Before Play: prepares the shaders when needed. False: the window was closed (the game is not started).
         public static bool PrepareBeforePlay(string root, string? dump, Window? owner = null)
         {
-            if (string.IsNullOrEmpty(dump) || !System.IO.File.Exists(System.IO.Path.Combine(dump, "eboot.bin"))) return true;
+            if (!GameSetup.IsGame(dump)) return true;
             if (!GameSetup.PrecompileNeeded(root)) return true;
+            // Said before the long preparation, not after it (issues #7, #9, #15, #30: all GTX 10 series).
+            string? card = null;
+            try { card = new HardwareDetector().DetectHardware().SelectedGpu?.Name; } catch { }
+            if (EngineError.IsOldNvidiaCard(card) &&
+                MessageBox.Show(Loc.T("Gpu.Unsupported", card!), "Demon’s Souls PC", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes)
+                return false;
             var window = new ShaderPrepWindow(root, dump!, thenPlay: true);
             if (owner != null && owner.IsVisible) window.Owner = owner;
             window.ShowDialog();

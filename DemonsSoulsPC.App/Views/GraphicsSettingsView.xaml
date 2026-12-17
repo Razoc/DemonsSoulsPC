@@ -166,6 +166,24 @@
                     <CheckBox IsChecked="{Binding FpsCounter}" Style="{StaticResource ToggleSwitchStyle}"/>
                 </Grid>
             </Border>
+            <Border Style="{StaticResource SettingRowStyle}" ToolTip="{svc:Tr 'UI.MotionBlurTip'}">
+                <Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{svc:Tr 'UI.MotionBlur'}" Style="{StaticResource SettingLabelStyle}"/>
+                        <TextBlock Style="{StaticResource Info}"/>
+                    </StackPanel>
+                    <CheckBox IsChecked="{Binding MotionBlur}" Style="{StaticResource ToggleSwitchStyle}"/>
+                </Grid>
+            </Border>
+            <Border Style="{StaticResource SettingRowStyle}" ToolTip="{svc:Tr 'UI.VignetteTip'}">
+                <Grid>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{svc:Tr 'UI.Vignette'}" Style="{StaticResource SettingLabelStyle}"/>
+                        <TextBlock Style="{StaticResource Info}"/>
+                    </StackPanel>
+                    <CheckBox IsChecked="{Binding Vignette}" Style="{StaticResource ToggleSwitchStyle}"/>
+                </Grid>
+            </Border>
         </StackPanel>
     </Grid>
 </UserControl>

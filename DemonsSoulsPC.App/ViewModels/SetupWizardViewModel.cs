@@ -43,6 +43,7 @@ namespace DemonsSoulsPC.App.ViewModels
             };
 
             BrowseCommand = new RelayCommand(BrowseForGameFolder);
+            BrowseZarCommand = new RelayCommand(BrowseForZar);
             ValidateCommand = new RelayCommand(async () => await ValidateGameDumpAsync(), () => !IsValidating && !string.IsNullOrWhiteSpace(GameDumpPath));
             InstallCommand = new RelayCommand(async () => await InstallAsync(), () => !IsInstalling && GameInfo?.IsValid == true);
             // Setup cannot be stopped half-way (the game program would be left half-written); Cancel waits for it.
@@ -120,6 +121,7 @@ namespace DemonsSoulsPC.App.ViewModels
         }
 
         public ICommand BrowseCommand { get; }
+        public ICommand BrowseZarCommand { get; }
         public ICommand ValidateCommand { get; }
         public ICommand InstallCommand { get; }
         public ICommand CancelCommand { get; }
@@ -138,6 +140,16 @@ namespace DemonsSoulsPC.App.ViewModels
             if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
             {
                 GameDumpPath = dialog.SelectedPath;
+                ValidateCommand.Execute(null);
+            }
+        }
+
+        private void BrowseForZar()
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "ZArchive (*.zar)|*.zar" };
+            if (dialog.ShowDialog() == true)
+            {
+                GameDumpPath = dialog.FileName;
                 ValidateCommand.Execute(null);
             }
         }
